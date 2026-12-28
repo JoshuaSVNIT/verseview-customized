@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Song Search</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f1115;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 12px 0; font-size: 1.5rem; font-weight: 700; color: #e2e8f0; }
+    #q {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.25rem;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #ffffff;
+      outline: none;
+    }
+    #q:focus { border-color: #38bdf8; }
+    #meta { margin: 10px 4px 14px 4px; font-size: 0.95rem; color: #94a3b8; min-height: 1.3em; }
+    .badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #92400e;
+      color: #fef3c7;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .card {
+      background: #181c24;
+      border: 1px solid #2b3444;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .name { font-size: 1.25rem; font-weight: 700; color: #f8fafc; }
+    .sub { margin-top: 4px; font-size: 0.95rem; color: #94a3b8; }
+    .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; margin-top: 10px; }
+    .matched { margin-top: 2px; font-size: 1.1rem; color: #e2e8f0; }
+    .matched mark { background: #1d4ed8; color: #ffffff; padding: 0 3px; border-radius: 4px; }
+    .script { margin-top: 4px; font-size: 1.2rem; color: #fde68a; }
+    .starts { margin-top: 8px; font-size: 0.9rem; color: #94a3b8; }
+    button.copy {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button.copy:active { background: #1d4ed8; }
+    .empty { color: #64748b; padding: 18px 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Song Search</h1>
+    <input id="q" type="search" placeholder="Type phonetic lyrics (e.g. vishuddharude samsargam)" autocomplete="off" autofocus />
+    <div id="meta"></div>
+    <div id="results"></div>
+  </div>
+  <script>
+    const input = document.getElementById("q");
+    const meta = document.getElementById("meta");
+    const results = document.getElementById("results");
+    let timer = null;
+    let seq = 0;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    const _CLEAN_RE = /[^a-z ]+/g;
+    const _SILENT_H_RE = /(?<![sctdbkpg])h/g;
+    const _REPEAT_RE = /([a-z])\1+/g;
+    const _C_MAP_RE = /c(?=[aoubcdfghjklmnpqrstvwxyz]|$)/g;
+    function keyWord(w) {
+      let x = w.toLowerCase().replace(/[^a-z]/g, "").replace(_SILENT_H_RE, "");
+      x = x.replace(/aa/g, "a").replace(/ee/g, "i").replace(/ii/g, "i").replace(/oo/g, "u").replace(/uu/g, "u").replace(/ai/g, "ay");
+      x = x.replace(_REPEAT_RE, "$1").replace(/v/g, "w").replace(/z/g, "j").replace(_C_MAP_RE, "k");
+      return x;
+    }
+
+    function highlightLine(line, qKeys) {
+      const text = String(line || "");
+      if (!qKeys || qKeys.length === 0) return esc(text);
+      return text.split(/(\s+)/).map(tok => {
+        if (/^\s+$/.test(tok)) return tok;
+        const k = keyWord(tok);
+        if (k.length < 2) return esc(tok);
+        const hit = qKeys.some((qw, qi) => (qi === qKeys.length - 1) ? k.startsWith(qw) : (k === qw));
+        return hit ? `<mark>${esc(tok)}</mark>` : esc(tok);
+      }).join("");
+    }
+
+    async function runSearch(query) {
+      const mySeq = ++seq;
+      const trimmed = query.trim();
+      if (!trimmed) {
+        meta.textContent = "";
+        results.innerHTML = "";
+        return;
+      }
+      try {
+        const res = await fetch("/search?q=" + encodeURIComponent(trimmed));
+        const data = await res.json();
+        if (mySeq !== seq) return;
+        const list = data.results || [];
+        const qKeys = data.keys || [];
+        let metaHtml = `${list.length} result${list.length === 1 ? "" : "s"} (${data.elapsed_ms ?? "?"} ms)`;
+        if (data.fallback) metaHtml += `<span class="badge">fallback</span>`;
+        meta.innerHTML = metaHtml;
+
+        if (list.length === 0) {
+          results.innerHTML = `<div class="empty">No matching songs.</div>`;
+          return;
+        }
+        results.innerHTML = list.map(r => {
+          const mRoman = r.matched_roman || r.roman_line || "";
+          const mScript = r.matched_script || "";
+          const stanzaNo = r.matched_stanza || r.stanza_no;
+          const showStarts = r.roman_line && r.roman_line.trim() !== mRoman.trim();
+          return `
+            <div class="card">
+              <div class="top">
+                <div>
+                  <div class="name">${esc(r.name)}${r.fallback ? `<span class="badge">fallback</span>` : ""}</div>
+                  <div class="sub">${esc(r.cat)} &middot; Stanza ${esc(stanzaNo)} &middot; Score ${esc(r.score)}</div>
+                </div>
+                <button class="copy" data-title="${esc(r.name)}">Copy title</button>
+              </div>
+              <div class="label">Matched line</div>
+              <div class="matched">${highlightLine(mRoman, qKeys)}</div>
+              ${mScript ? `<div class="script">${esc(mScript)}</div>` : ""}
+              ${showStarts ? `<div class="starts">Stanza starts with: ${esc(r.roman_line)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        results.querySelectorAll("button.copy").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const title = btn.getAttribute("data-title") || "";
+            try {
+              await navigator.clipboard.writeText(title);
+              btn.textContent = "Copied!";
+              setTimeout(() => { btn.textContent = "Copy title"; }, 1200);
+            } catch {
+              btn.textContent = "Copy failed";
+              setTimeout(() => { btn.textContent = "Copy title"; }, 1200);
+            }
+          });
+        });
+      } catch (err) {
+        if (mySeq !== seq) return;
+        meta.textContent = "Search error.";
+      }
+    }
+
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => runSearch(input.value), 150);
+    });
+  </script>
+</body>
+</html>

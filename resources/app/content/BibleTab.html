@@ -1,0 +1,66 @@
+<div class="container-fluid h-100">
+    <div class="row py-2" style="height:60px">
+        <div class="col-7 input-group-sm">
+            <input type="text" class="form-control input-group-sm" id="bibleTabSearchRef" placeholder="Reference (Psa 23 1) or keyword" aria-label="Reference or keyword"
+                aria-describedby="basic-addon1">
+        </div>
+        <div class="col-5 text-end">
+            <div class="btn-group">
+                <a href="#" class="btn btn-primary btn-sm" id="bibleTabSearchButton" data-bs-toggle="tooltip" data-bs-placement="top" title="Find Reference or Search Keyword">
+                    <i class="bi-search"></i>
+                </a>
+                <a href="#" id="bibleTabPresentButton" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Present Reference">
+                    <i class="bi-tv"></i>
+                </a>
+                <a href="#" id="bibleTabScheduleButton" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Reference to Event">
+                    <i class="bi-bookmark-plus"></i>
+                </a>
+                <a href="#" id="bibleTabSlidesButton" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Build Slides from Verses">
+                    <i class="bi-easel"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- style="height:100px; overflow-y:scroll;" -->
+    <div class="row py-2">
+        <div class="col-6">
+            <label for="bookList" class="form-label">BOOK</label>
+            <select class="form-select" size="23" id="bookList"  aria-label="size 3 select example">
+                <option selected value="1">Genesis</option>
+                <option value="2">Exodus</option>
+                <option value="3">Numbers</option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label for="chapterList" class="form-label">CHAPTER</label>
+            <select class="form-select selectCenter" size="1" id="chapterList" aria-label="size 3 select example">
+                <option selected value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+        </div>
+        <div class="col-3">
+            <label for="verseList" class="form-label">VERSE</label>
+            <select class="form-select selectCenter" size="1" id="verseList" aria-label="size 3 select example">
+                <option selected value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+        </div>
+    </div>
+
+
+    <!-- Recent verses - quick jump pills, newest first (filled from the Recent Verses event) -->
+    <div class="row">
+        <div class="col-12">
+            <div id="bibleTabRecentPills" class="d-flex flex-wrap gap-1 pt-1"></div>
+        </div>
+    </div>
+
+    <!-- Bible Search box merged into the reference box above (auto detects reference vs keyword) -->
+</div>
+
+

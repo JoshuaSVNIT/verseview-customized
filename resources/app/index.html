@@ -1,0 +1,359 @@
+<!--index.html-->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src *; img-src * 'self' data: https:; script-src 'self' 'unsafe-inline'  *; style-src  'self' 'unsafe-inline' *">
+    <!--<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';">-->
+    <meta http-equiv="X-Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+
+    <title>VerseVIEW 11.5.0 #1</title>
+    <!-- 10.0.0.20 Dec 22, 2023 -->
+    <!-- 10.0.0.21 Jan 13, 2024 -->
+    <!-- 10.0.0.22 Jan 23, 2024 -->
+    <!-- 10.0.0.23 Feb 24, 2024 -->
+    <!-- 10.0.0.24 Mar 30, 2024 -->
+    <!-- 10.0.0.25 May 19, 2024 -->
+    <!-- 10.0.0.26 Jun 25, 2024 -->
+    <!-- 10.0.0.27 Aug 3, 2024 -->
+    <!-- 10.0.0.28 Sept 8, 2024 -->
+    <!-- 10.0.0.29 Sept 23, 2024 -->
+    <!-- 10.0.0.30 Nov 30, 2024 -->
+    <!-- 10.0.0.31 May 2, 2025 -->
+    <!-- 10.0.0.32 Nov 2, 2025 -->
+     
+    <!-- 10.1.0.1 Dec 22, 2025 -->
+    <!-- 10.2.0.1 TEST April 22, 2026 -->
+    <!-- 10.2.0.2 TEST May 9, 2026 -->
+    <!-- 10.2.0.4 June 13, 2026 -->
+    <!-- 10.3.0.3 June 21, 2026 -->
+    <!-- 10.3.0.4 July 8, 2026 -->
+    <!-- 10.4.0.1 July 11, 2026 -->
+    <!-- 11.0.0.1 August 1 2026-->
+    <!-- 11.0.0.4 August 24 2026-->
+    <!-- 11.0.0.5 September 20 2026-->
+    <!-- 11.1.0.2 September 27 2026-->
+    <!-- 11.5.0.1 November 22 2026-->
+
+    <link href="./node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="./node_modules/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" crossorigin="anonymous">
+
+
+    <link href="./verseview.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="./fonts.css">
+
+
+    <script src="./node_modules/jquery/dist/jquery.min.js" crossorigin="anonymous"></script>
+
+    <script src="./js/updatedata.js"></script>
+    <script src="./js/fonts.js"></script>
+
+    <script src="./js/uiloader.js"></script>
+    <script src="./js/mainevents.js"></script>
+    <script src="./js/biblenavigation.js"></script>
+    <script src="./js/bibletab.js"></script>
+    <script src="./js/biblesearch.js"></script>
+    <script src="./js/bibleremote.js"></script>
+    <script src="./js/presentationsetup.js"></script>
+    <script src="./js/menufunctions.js"></script>
+    <script src="./js/configmanage.js"></script>
+
+    <script src="./js/songnavigation.js"></script>
+    <script src="./js/songedit.js"></script>
+    <script src="./js/songnumber.js"></script>
+
+    <script src="./js/chordchart.js"></script>
+    <script src="./js/chordchartview.js"></script>
+    <script src="./js/chordcharteditor.js"></script>
+    <script src="./js/chordedit.js"></script>
+    <script src="./js/chordnavigation.js"></script>
+    <script src="./js/chordaudio.js"></script>
+    <script src="./js/chorddiagram.js"></script>
+    <script src="./js/songprint.js"></script>
+    <script src="./js/songprintdialog.js"></script>
+    <!-- Song playback (optional): comment out this line to remove the feature -->
+    <script src="./js/chordsongplayback.js"></script>
+    
+    <script src="./js/munglish.js"></script>
+    <script src="./js/songremote.js"></script>
+    <script src="./js/bibleversion.js"></script>
+
+    <script src="./js/booknames.js"></script>
+
+    <script src="./js/remotecommand.js"></script>
+
+
+
+    <script src="./navigation/js/common.js"></script>
+
+    <script src="./navigation/js/uilogic/thememanager.js"></script>
+
+    <script src="./navigation/js/uilogic/graphictab.js"></script>
+    <script src="./navigation/js/uilogic/screenstab.js"></script>
+    <script src="./navigation/js/uilogic/screenstab_aux.js"></script>
+    <script src="./navigation/js/uilogic/eventstab.js"></script>
+    <script src="./navigation/js/uilogic/slidestab.js"></script>
+    <script src="./presentation/sliderender.js"></script>
+    <script src="./navigation/js/uilogic/slidebuilder.js"></script>
+    <script src="./navigation/js/uilogic/slidegen.js"></script>
+    <script src="./navigation/js/uilogic/widgets.js"></script>
+    <script src="./navigation/js/uilogic/theme.js"></script>
+    
+
+    <script src="./navigation/js/uilogic/bibleversionmanage.js"></script>
+    <script src="./navigation/js/uilogic/bibleversionselect.js"></script>
+
+    <script src="./navigation/js/uilogic/remotesetup.js"></script>
+
+</head>
+
+
+
+<!--<body class="bg-dark" onkeyup="mainWindowKey(event)">-->
+<!-- data-bs-theme="dark" -->
+
+<body class="" id="mainbox">
+    <!--
+    <h1>VerseVIEW</h1>
+    We are using Node.js <span id="node-version"></span>,
+    Chromium <span id="chrome-version"></span>,
+    and Electron <span id="electron-version"></span>.
+        -->
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col vv_navbar" id="vv_appbar">
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 vv_mainlefttab lefttabcss" id="basicLeftTab">
+                Column
+            </div>
+            <div class="col vv_mainrighttab" id="basidRightTab">
+                Column
+            </div>
+        </div>
+
+    </div>
+
+    <div id="panel1"></div> <!-- For Remote VV screens -->
+    <div id="themebuilderpanel"></div> <!-- For Theme Builder Screens -->
+    <div id="bibleSelectVersionPanel"></div> <!-- For Bible Select Version panel -->
+    <div id="bibleManageVersionPanel"></div> <!-- For Bible Manage Version panel -->
+    <div id="bibleSearchPanel"></div> <!-- For Bible Search modal -->
+    <div id="editSongLyricsPanel"></div> <!-- For edit song lyrics panel -->
+    <div id="editSongLyricsCreatePanel"></div> <!-- For edit song lyrics create panel -->
+    <div id="chordShowPanel"></div> <!-- panel to show chords -->
+
+
+    <!-- NOTIFICATION MESSAGE BOX -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div class="toast text-white bg-secondary" role="alert" data-bs-autohide="true" id="somemessage">
+            <div class="toast-header">
+                <strong class="me-auto" id="vvdialog_header"></strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"
+                    id="toast_button_close"></button>
+            </div>
+            <div class="toast-body" id="vvdialog_message">
+            </div>
+        </div>
+    </div>
+
+
+    <!-- CONFIRM BOX -->
+    <div class="modal fade" id="vvConfirm_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vvConfirm_header"></h5>
+                    <!--<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>-->
+                </div>
+                <div class="modal-body" id="vvConfirm_message">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="vvConfirm_yes">YES</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="vvConfirm_no">NO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DB UPDATE PROGRESS MODAL (non-dismissible) -->
+    <div class="modal fade" id="vvDbUpdate_modal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Updating Song Database</h5>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2" id="vvDbUpdate_status">Preparing&hellip;</p>
+                    <p class="mb-2 text-muted" style="font-size: 0.75rem;">Estimated time: 1–2 minutes</p>
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar" id="vvDbUpdate_bar"
+                             style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                            <span id="vvDbUpdate_pct">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- REMOTE INTERFACE UPDATED CONFIRMATION MODAL -->
+    <div class="modal fade" id="vvRemoteUpdate_modal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Remote Interface Updated</h5>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">The remote control interface files have been updated successfully.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD TO EVENT PICKER (opened when adding a song/verse from any tab) -->
+    <div class="modal fade" id="vvEventPick_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ADD TO EVENT</h5>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-1" id="vvEventPick_itemname"></p>
+                    <div class="mb-2">
+                        <label class="form-label" for="vvEventPick_list">Select an event</label>
+                        <select class="form-select bg-light" size="6" id="vvEventPick_list">
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="vvEventPick_newname">Or create a new event</label>
+                        <input type="text" class="form-control bg-light text-black" id="vvEventPick_newname"
+                            placeholder="New event name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="vvEventPick_add">ADD</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        id="vvEventPick_cancel">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME DESIGNER (top bar button). Nearly the whole window. content/ThemeBuilder.html
+         is loaded into the body by uiloader.js. Esc closes it. -->
+    <div class="modal fade vv-designer-modal" id="tb_designerModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="tb_designerTitle">
+        <div class="modal-dialog vv-designer-dialog">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" id="tb_designerTitle">THEME DESIGNER</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" title="Close (Esc)"></button>
+                </div>
+                <div class="modal-body vv-designer-body" id="tb_designerBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE DESIGNER (opened from the SLIDE DESIGNER button in the top bar). Nearly the
+         whole window. content/SlideBuilder.html is loaded into the body by uiloader.js;
+         Esc is handled by slidebuilder.js (first clears the selection, then closes). -->
+    <div class="modal fade vv-designer-modal" id="sb_designerModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="sb_designerTitle">
+        <div class="modal-dialog vv-designer-dialog">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" id="sb_designerTitle">SLIDE DESIGNER</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" title="Close (Esc)"></button>
+                </div>
+                <div class="modal-body vv-designer-body" id="sb_designerBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEST MODE BOX (opened by typing "VerseVIEW" in the Bible reference box and pressing F8) -->
+    <div class="modal fade" id="vvTestMode_main" tabindex="-1" aria-labelledby="vvTestMode_header" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vvTestMode_header">TEST MODE</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label" for="vvTestMode_remoteLocation">Remote Files Location</label>
+                        <select class="form-select bg-light text-black" id="vvTestMode_remoteLocation">
+                            <option value="app">Application folder</option>
+                            <option value="appdata">Application data folder (app_data)</option>
+                        </select>
+                        <div class="form-text">Folder the app serves the VerseVIEW remote web files from. Takes effect the next time the remote page is loaded.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="vvTestMode_apply">APPLY</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="vvTestMode_close">CLOSE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- You can also require other files to run in this process -->
+    <!--script src="./renderer.js"></script>-->
+
+    <!--<script src="./node_modules/popper.js/dist/popper.min.js" crossorigin="anonymous"></script>-->
+    <script src="./lib/markjs/jquery.mark.js"></script>
+    <script src="./lib/qrcode/qrcode.min.js"></script>
+    <script src="./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script src="./js/verseview.js"></script>
+
+
+    <!-- RELATED VERSES MODAL -->
+    <div class="modal fade" id="vvRelatedVerses_main" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vvRelatedVerses_header">Related Verses</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="vvRelatedVerses_body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VERSE CONTEXT MENU (right-click) -->
+    <div id="vvContextMenu" class="vv-context-menu" style="display:none;">
+        <a href="#" id="vvContextMenu_relatedVerses" class="vv-context-menu-item">
+            <i class="bi-link-45deg"></i> Find Related Verses
+        </a>
+        <a href="#" id="vvContextMenu_addToSchedule" class="vv-context-menu-item">
+            <i class="bi-bookmark-plus"></i> Add to Event
+        </a>
+        <a href="#" id="vvContextMenu_copyVerse" class="vv-context-menu-item">
+            <i class="bi-clipboard"></i> Copy to Clipboard
+        </a>
+    </div>
+
+    <script src="./js/crossreferences.js"></script>
+
+</body>
+
+</html>

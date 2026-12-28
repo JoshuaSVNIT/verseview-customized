@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VerseVIEW Draw</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--text:#1f1f1d;--muted:#6b6a65;--line:#d9d7cf;--accent:#1d63c9;--accent-bg:#e4eefc;--danger:#a32d2d;--danger-bg:#fcebeb}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1a;--card:#2a2a27;--text:#ecebe6;--muted:#a3a29b;--line:#44433f;--accent:#7db2ff;--accent-bg:#1f3555;--danger:#f09595;--danger-bg:#4a2323}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,Segoe UI,Arial,sans-serif;overscroll-behavior:none}
+.wrap{max-width:980px;margin:0 auto;padding:10px 12px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.top b{color:var(--text);font-weight:600}
+#stage{position:relative;width:100%;background:#111;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#shot{display:block;width:100%;height:auto;pointer-events:none}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ddd;padding:20px;background:rgba(0,0,0,.55);font-size:16px}
+#msg[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.sep{flex:1}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+button:active{transform:scale(.97)}
+button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+button.danger{background:var(--danger-bg);border-color:var(--danger);color:var(--danger)}
+.g{font-size:17px;line-height:1}
+.sw{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:var(--text)}
+.lbl{font-size:12px;color:var(--muted);margin:10px 0 2px}
+#pinbox{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10}
+#pinbox.show{display:flex}
+#pinbox .card{background:var(--card);border-radius:14px;padding:18px;width:min(300px,86vw);text-align:center}
+#pinbox input{width:100%;font-size:28px;text-align:center;letter-spacing:10px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+#pinerr{color:var(--danger);min-height:20px;font-size:13px;margin-top:6px}
+.more-only{display:inline-flex}
+#moreBtn{display:none}
+@media (max-width:640px){
+  .wrap{padding:6px 6px 14px}
+  .tl{display:none}                       /* phone: tool names hidden, glyph only */
+  button{padding:8px 10px}
+  #moreBtn{display:inline-flex}
+  .more-only{display:none}                /* phone: shapes and laser sit behind More */
+  .showmore .more-only{display:inline-flex}
+  .lbl{margin:6px 0 2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span><b>VerseVIEW Draw</b> <span id="status">connecting...</span></span><span><button id="refresh" title="Take a new picture of the screen"><span class="g">&#8635;</span><span class="tl">Refresh</span></button></span></div>
+
+  <div id="stage">
+    <img id="shot" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="16" height="9">
+    <canvas id="cv"></canvas>
+    <div id="msg">Connecting...</div>
+  </div>
+
+  <div class="bar" id="tools">
+    <button data-tool="pen" class="on" title="Pen"><span class="g">&#9998;</span><span class="tl">Pen</span></button>
+    <button data-tool="hl" title="Highlighter"><span class="g">&#9608;</span><span class="tl">Highlighter</span></button>
+    <button data-tool="word" title="Tap a word to highlight it"><span class="g">A&#818;</span><span class="tl">Word</span></button>
+    <button data-tool="spot" title="Spotlight: dims everything outside a circle"><span class="g">&#9678;</span><span class="tl">Spotlight</span></button>
+    <button data-tool="line" class="more-only" title="Underline"><span class="g">_</span><span class="tl">Underline</span></button>
+    <button data-tool="arrow" class="more-only" title="Arrow"><span class="g">&#8599;</span><span class="tl">Arrow</span></button>
+    <button data-tool="circle" class="more-only" title="Circle"><span class="g">&#9675;</span><span class="tl">Circle</span></button>
+    <button data-tool="rect" class="more-only" title="Box"><span class="g">&#9645;</span><span class="tl">Box</span></button>
+    <button data-tool="laser" class="more-only" title="Laser pointer"><span class="g">&#9737;</span><span class="tl">Laser</span></button>
+    <button id="moreBtn" title="More tools">&#8943;</button>
+  </div>
+
+  <div class="bar">
+    <span id="cols" style="display:flex;gap:6px">
+      <button class="sw on" data-c="#ffd43b" style="background:#ffd43b" aria-label="Yellow"></button>
+      <button class="sw" data-c="#ff6b6b" style="background:#ff6b6b" aria-label="Red"></button>
+      <button class="sw" data-c="#51cf66" style="background:#51cf66" aria-label="Green"></button>
+      <button class="sw" data-c="#4dabf7" style="background:#4dabf7" aria-label="Blue"></button>
+      <button class="sw" data-c="#ffffff" style="background:#fff;border-color:var(--line)" aria-label="White"></button>
+    </span>
+    <span id="sizes" style="display:flex;gap:6px">
+      <button data-s="3" title="Thin">&#183;</button><button data-s="6" class="on" title="Medium">&#9679;</button><button data-s="11" title="Thick"><span style="font-size:22px;line-height:1">&#9679;</span></button>
+    </span>
+    <span class="sep"></span>
+    <button id="undo" title="Undo"><span class="g">&#8630;</span><span class="tl">Undo</span></button>
+    <button id="clear" class="danger" title="Clear all drawings"><span class="g">&#128465;</span><span>Clear</span></button>
+  </div>
+</div>
+
+<div id="pinbox"><div class="card">
+  <div style="font-weight:600;margin-bottom:10px">Enter PIN</div>
+  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
+  <div id="pinerr"></div>
+  <button id="pinok" style="width:100%;justify-content:center;margin-top:6px" class="on">OK</button>
+</div></div>
+
+<script src="./telestrator-render.js"></script>
+<script src="./draw.js"></script>
+</body>
+</html>

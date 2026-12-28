@@ -1,0 +1,80 @@
+<!--
+    HTML FOR THE BIBLE SEARCH MODAL (full screen)
+    Was previously a right-side tab (#search-tab-pane) - moved to a modal
+-->
+
+<div class="modal fade" id="bibleSearchModal" tabindex="-1" aria-labelledby="bibleSearchModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-fullscreen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bibleSearchModalLabel">BIBLE SEARCH</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="container-fluid">
+            <div class="row py-2">
+                <div class="col-4">
+                    <!-- INPUT FOR KEYWORD -->
+                    <input type="text" class="form-control form-control-sm" id="adSearch" placeholder="Enter Search Phrase" aria-label="Search Phrase" aria-describedby="basic-addon1">
+                </div>
+
+                <div class="col-2">
+                    <a href="#" class="btn btn-primary btn-sm active" id="adSearchButton" aria-current="page">
+                        <i class="bi-search"></i>
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="row py-2">
+                <div class="accordion" id="bibleSearchOptions">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed h6 text-bg-secondary py-2" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#bibleSearchList">
+                                Search Options
+                            </button>
+                        </h2>
+                        <div id="bibleSearchList" class="accordion-collapse collapse show" data-bs-parent="#bibleSearchOptions">
+                            <div class="accordion-body">
+                                <div class="row py-2">
+                                    <div class="col-4">
+                                        <select class="form-select form-select-sm"  id="searchStyle" aria-label="size 3 select example">
+                                            <option selected value="1">Contains</option>
+                                            <option value="2">Exact Phrase</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-4">
+                                        <select class="form-select form-select-sm" id="searchBook" aria-label="size 3 select example">
+                                            <option selected value="1">All Books</option>
+                                            <option value="2">Genesis</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row py-2">
+                                    <div class="col-4">
+                                        <div class="form-check"><input class="form-check-input" type="checkbox" id="bibleSearchHighlight" checked><label class="form-check-label" for="bibleSearchHighlight">Highlight Keyword(s)</label></div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="form-check"><input class="form-check-input" type="checkbox" id="bibleSearchSecondary"><label class="form-check-label" for="bibleSearchSecondary">Search the Secondary Version</label></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row py-2">
+                <div class="col-8">
+                    <div id="searchSummaryID"></div>
+                </div>
+            </div>
+
+            <div id="searchResultID" class="row py-2"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

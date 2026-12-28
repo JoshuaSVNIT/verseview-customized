@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!--
+    VERSEVIEW - AUX Stage renderer (confidence monitor)
+    Shows the CURRENT slide and the NEXT slide, like the stage view.
+    Driven over the same PASS_PRESENTATION_SETUP / PASS_PRESENTATION_DATA channels
+    as the main presentation (via aux_preload.js -> window.presentationAPI).
+    July 11, 2026
+-->
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aux Stage</title>
+    <link rel="stylesheet" href="../../fonts.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+
+        #stageWrap {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+            padding: 2.5vh 3vw;
+        }
+
+        .stagePanel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #currentPanel { flex: 1 1 62%; }
+        #nextPanel    { flex: 1 1 38%; opacity: 0.72; }
+
+        .stageLabel {
+            font-size: 2.2vh;
+            letter-spacing: 0.15em;
+            color: #7db3ff;
+            margin-bottom: 1vh;
+            text-transform: uppercase;
+        }
+
+        #nextPanel .stageLabel { color: #9aa0a6; }
+
+        .stageDivider {
+            border-top: 2px solid #333;
+            margin: 1.5vh 0;
+        }
+
+        .primaryText {
+            font-size: 6.2vh;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: pre-wrap;
+        }
+
+        .secondaryText {
+            font-size: 4.6vh;
+            line-height: 1.2;
+            margin-top: 1vh;
+            white-space: pre-wrap;
+            color: #d0d0d0;
+        }
+
+        #nextPanel .primaryText { font-size: 4.6vh; font-weight: 500; }
+        #nextPanel .secondaryText { font-size: 3.6vh; }
+
+        .stageTitle {
+            font-size: 2.6vh;
+            color: #b9c7ff;
+            margin-bottom: 1vh;
+        }
+
+        .stageEmpty { color: #666; font-style: italic; }
+
+        /* Slide Builder slides - drawn with sliderender.js */
+        #slidePanels {
+            display: none;
+            height: 100vh;
+            box-sizing: border-box;
+            padding: 2.5vh 3vw;
+            gap: 2vw;
+            align-items: center;
+        }
+        #slidePanels .slideCol { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+        #slidePanels .slideCol:first-child { flex: 0 0 66%; }
+        #slidePanels .slideCol:last-child { flex: 1 1 auto; opacity: 0.8; }
+        .slideBox { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 2px solid #333; overflow: hidden; }
+    </style>
+    <script src="../sliderender.js"></script>
+</head>
+
+<body>
+    <div id="stageWrap">
+        <div id="currentPanel" class="stagePanel">
+            <div class="stageLabel">Current</div>
+            <div class="stageTitle" id="curTitle"></div>
+            <div class="primaryText" id="curPrimary"></div>
+            <div class="secondaryText" id="curSecondary"></div>
+        </div>
+        <div class="stageDivider"></div>
+        <div id="nextPanel" class="stagePanel">
+            <div class="stageLabel">Next</div>
+            <div class="primaryText" id="nextPrimary"></div>
+            <div class="secondaryText" id="nextSecondary"></div>
+        </div>
+    </div>
+
+    <div id="slidePanels">
+        <div class="slideCol">
+            <div class="stageLabel">Current</div>
+            <div class="slideBox" id="curSlideBox"></div>
+        </div>
+        <div class="slideCol">
+            <div class="stageLabel">Next</div>
+            <div class="slideBox" id="nextSlideBox"></div>
+            <div class="stageEmpty" id="nextSlideEnd" style="display:none; font-size:3vh;">(end of slides)</div>
+        </div>
+    </div>
+
+    <script src="./aux_stage.js"></script>
+</body>
+
+</html>

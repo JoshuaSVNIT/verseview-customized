@@ -1,0 +1,164 @@
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: #1b1b1b;
+    color: #e6e6e6;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+}
+
+body { display: flex; flex-direction: column; }
+
+#pv_toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #262626;
+    border-bottom: 1px solid #3a3a3a;
+}
+
+.pv_btn {
+    background: #333;
+    color: #e6e6e6;
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font: inherit;
+}
+.pv_btn:hover { background: #404040; }
+.pv_btn.pv_on { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+
+.pv_group { display: flex; }
+.pv_group .pv_btn { border-radius: 0; }
+.pv_group .pv_btn:first-child { border-radius: 4px 0 0 4px; }
+.pv_group .pv_btn:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+
+.pv_sep { width: 1px; height: 22px; background: #4a4a4a; margin: 0 4px; }
+
+#pv_status { margin-left: auto; color: #9a9a9a; font-size: 12px; white-space: nowrap; }
+#pv_status.pv_paused { color: #ffc107; }
+
+#pv_stage {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: auto;
+    padding: 12px;
+}
+
+/* Tiled: a responsive grid in screen order */
+#pv_stage.pv_tiled {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+    align-content: start;
+}
+
+/* As arranged: tiles are positioned absolutely by the script */
+#pv_stage.pv_arranged { overflow: hidden; padding: 0; }
+
+.pv_tile {
+    background: #000;
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+#pv_stage.pv_arranged .pv_tile { position: absolute; }
+
+.pv_head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    background: #2e2e2e;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.pv_head .pv_name { font-weight: 600; }
+.pv_head .pv_res { color: #9a9a9a; }
+
+.pv_badge {
+    border-radius: 3px;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 17px;
+    background: #555;
+    color: #fff;
+}
+.pv_badge.pv_primary { background: #6c757d; }
+.pv_badge.pv_main { background: #0d6efd; }
+.pv_badge.pv_stage { background: #198754; }
+.pv_badge.pv_aux { background: #b5651d; }
+
+.pv_body {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    background: #000;
+}
+#pv_stage.pv_tiled .pv_tile .pv_body { aspect-ratio: var(--pv-aspect, 16 / 9); flex: 0 0 auto; }
+
+.pv_out {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pv_out + .pv_out { border-left: 1px solid #4a4a4a; }
+.pv_out img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pv_out .pv_tag {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+}
+
+/* Blank and Close buttons in the top right corner of each screen */
+.pv_actions {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    gap: 4px;
+    opacity: 0.55;
+    transition: opacity 0.12s;
+}
+.pv_out:hover .pv_actions, .pv_actions:focus-within { opacity: 1; }
+.pv_act {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 30, 30, 0.85);
+    color: #fff;
+    border: 1px solid #6a6a6a;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.pv_act:hover { background: #3c3c3c; }
+.pv_act.pv_on { background: #ffc107; border-color: #ffc107; color: #000; }
+.pv_act.pv_close:hover { background: #dc3545; border-color: #dc3545; }
+
+.pv_empty { color: #6f6f6f; font-size: 12px; margin: auto; text-align: center; padding: 8px; }
+
+.pv_paused_overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}

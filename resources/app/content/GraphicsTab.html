@@ -1,0 +1,169 @@
+<!--
+    HTML FOR THE GRAPHICS TAB
+-->
+
+<style>
+  /* Card icon button group — no outlines, flat grey */
+  .card-icon-btn {
+    background-color: rgba(40, 44, 48, 0.82);
+    color: #dee2e6;
+    border: none !important;
+    padding: 4px 0;
+    font-size: 0.78rem;
+    flex: 1;
+    line-height: 1;
+  }
+  .card-icon-btn:hover {
+    background-color: rgba(80, 90, 100, 0.95);
+    color: #fff;
+  }
+
+  /* Delete button — blue outline only */
+  .card-icon-btn-delete {
+    background-color: rgba(40, 44, 48, 0.82);
+    color: #dee2e6;
+    border: none !important;
+    border-left: 1px solid #0d6efd !important;
+    padding: 4px 0;
+    font-size: 0.78rem;
+    flex: 1;
+    line-height: 1;
+  }
+  .card-icon-btn-delete:hover {
+    background-color: rgba(13, 110, 253, 0.25);
+    color: #fff;
+  }
+
+  /* Card wrapper: position:relative so overlay can anchor to it */
+  .bkgnd-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Active background border highlight */
+  .bkgnd-card.selected-card {
+    border-color: #0d6efd !important;
+    border-width: 2px !important;
+  }
+
+  /* Thumbnails — fill card, 16:9 */
+  .graphicsthumbnail {
+    cursor: pointer;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Icon overlay bar — sits at the bottom of the card image */
+  .card-icon-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .bkgnd-card.icons-visible .card-icon-overlay {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+</style>
+
+<div class="container-fluid">
+
+    <!-- TOP ROW: PREVIEW + ACTIVE BACKGROUND + LOGO -->
+    <div class="row py-2 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-3" id="preview_still_id">
+            <label class="form-label fw-semibold">PREVIEW</label>
+            <img src="./imagesrc/g.jpg" id="selectedx_still_id" class="img-thumbnail w-100">
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3" id="preview_video_id" style="display:none;">
+            <label class="form-label fw-semibold">PREVIEW</label>
+            <video id="setVideoID" class="img-thumbnail w-100" muted autoplay playsinline></video>
+        </div>
+
+        <!-- CURRENT DEFAULT BACKGROUND -->
+        <div class="col-6 col-sm-4 col-lg-3" id="selected_still_div_id">
+            <label class="form-label fw-semibold">DEFAULT BACKGROUND</label>
+            <img src="./imagesrc/g.jpg" id="selected_still_id" class="img-thumbnail w-100">
+        </div>
+
+        <div class="col-6 col-sm-4 col-lg-3" id="selectedVideoDivID" style="display:none;">
+            <label class="form-label fw-semibold">DEFAULT BACKGROUND</label>
+            <video id="selectedVideoID" class="img-thumbnail w-100" muted autoplay loop playsinline></video>
+        </div>
+
+        <div class="col-6 col-sm-4 col-lg-3">
+            <label class="form-label fw-semibold">LOGO</label>
+            <img src="./imagesrc/b.jpg" id="selected_logostill_id" class="img-thumbnail w-100">
+        </div>
+    </div>
+
+
+    <!-- TOOLBAR ROW -->
+    <div class="row py-2">
+        <div class="col-12 d-flex flex-wrap gap-1 align-items-center">
+
+            <!-- ADD -->
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" id="addStillBkgndButtonID" class="btn btn-secondary"
+                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add Media">
+                    <i class="bi-plus-square"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- LIVE VIDEO (USB CAPTURE DEVICE) ROW -->
+    <div class="row py-2 align-items-end border-top pt-2" id="live_video_section">
+        <div class="col-12">
+            <label class="form-label fw-semibold">LIVE VIDEO (USB CAPTURE DEVICE)</label>
+        </div>
+
+        <div class="col-12 col-md-5 mb-2">
+            <div class="input-group input-group-sm">
+                <select class="form-select form-select-sm" id="liveDeviceSelectID">
+                    <option value="">Click refresh to detect devices</option>
+                </select>
+                <button class="btn btn-secondary" type="button" id="liveRefreshBtnID"
+                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Detect / refresh capture devices">
+                    <i class="bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-7 mb-2 d-flex flex-wrap gap-1">
+            <a href="#" class="btn btn-secondary btn-sm" id="liveShowMainID"
+                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Show the live feed full screen">
+                <i class="bi-display"></i> SHOW ON MAIN
+            </a>
+            <a href="#" class="btn btn-secondary btn-sm" id="liveStopBtnID"
+                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Stop the live feed">
+                <i class="bi-x-lg"></i> STOP
+            </a>
+        </div>
+    </div>
+
+
+    <!-- STILL BACKGROUND GRID -->
+    <div id="still_bkgnd_grid">
+        <!-- Populated dynamically by graphicstab_renderBkgnd() -->
+    </div>
+
+
+    <!-- MOTION BACKGROUND GRID -->
+    <div id="motion_bkgnd_grid">
+        <!-- Populated dynamically by graphicstab_renderBkgnd() -->
+    </div>
+
+</div>

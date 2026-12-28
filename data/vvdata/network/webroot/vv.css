@@ -1,0 +1,1167 @@
+/* ============================================================
+   VerseVIEW Remote — theme + layout
+   Light / dark driven by [data-theme] on <html>.
+   ============================================================ */
+
+:root,
+:root[data-theme="light"] {
+	--vv-bg: #ffffff;
+	--vv-surface: #f1f3f5;
+	--vv-surface-2: #e9edf2;
+	--vv-text: #1a2233;
+	--vv-muted: #6b7280;
+	--vv-title: #12327a;
+	--vv-accent: #2563eb;
+	--vv-accent-2: #1d4ed8;
+	--vv-border: #dfe3e8;
+	--vv-nav-inactive: #2563eb;
+	--vv-bar-a: #101a33;
+	--vv-bar-b: #24325c;
+	--vv-ctrl-fg: #ffffff;
+}
+
+:root[data-theme="dark"] {
+	--vv-bg: #0e1320;
+	--vv-surface: #1a2233;
+	--vv-surface-2: #232d42;
+	--vv-text: #e6ecf5;
+	--vv-muted: #93a0b5;
+	--vv-title: #7ea2ff;
+	--vv-accent: #3b82f6;
+	--vv-accent-2: #2563eb;
+	--vv-border: #2c384f;
+	--vv-nav-inactive: #93b4ff;
+	--vv-bar-a: #060a14;
+	--vv-bar-b: #16203a;
+	--vv-ctrl-fg: #ffffff;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	background-color: var(--vv-bg);
+	color: var(--vv-text);
+	font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+	font-size: 14px;
+}
+
+/* Inline SVG icons inherit the surrounding text colour and scale with font-size */
+.vv-ico {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	vertical-align: -0.125em;
+	display: inline-block;
+	flex: 0 0 auto;
+}
+
+/* App shell — leaves room for the fixed bottom control bar and auto-advance timer bar */
+.vv-app {
+	max-width: 920px;
+	margin: 0 auto;
+	padding: 0 14px calc(148px + env(safe-area-inset-bottom, 0px));
+}
+
+/* --------------------------------- Nav ---------------------------------- */
+.vv-nav-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	border-bottom: 1px solid var(--vv-border);
+	padding: 12px 0 8px;
+	margin-bottom: 12px;
+}
+
+.vv-nav {
+	flex: 1 1 auto;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.vv-nav .nav-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	padding: 5px 12px;
+	font-size: .8rem;
+	font-weight: 700;
+	letter-spacing: .02em;
+	color: var(--vv-nav-inactive);
+	background: transparent;
+}
+
+.vv-nav .nav-link .vv-ico {
+	font-size: 1rem;
+}
+
+.vv-nav .nav-link:hover {
+	background: var(--vv-surface);
+}
+
+.vv-nav .nav-link.active {
+	color: #fff;
+	background: var(--vv-accent);
+	border-color: var(--vv-accent);
+	box-shadow: 0 2px 8px rgba(37, 99, 235, .35);
+}
+
+/* Theme toggle */
+.vv-theme-btn {
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	border-radius: 999px;
+	border: 1px solid var(--vv-border);
+	background: transparent;
+	color: var(--vv-text);
+	font-size: 1rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.vv-theme-btn:hover {
+	background: var(--vv-surface);
+}
+
+/* ------------------------------- Forms ---------------------------------- */
+.vv-label {
+	display: block;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	font-size: .68rem;
+	color: var(--vv-muted);
+	margin: 10px 0 4px;
+}
+
+.vv-input {
+	background-color: var(--vv-surface);
+	border: 1px solid var(--vv-border);
+	color: var(--vv-text);
+	border-radius: 8px;
+	font-size: .82rem;
+	padding: .28rem .6rem;
+}
+
+.vv-input::placeholder {
+	color: var(--vv-muted);
+}
+
+.vv-input:focus {
+	background-color: var(--vv-surface);
+	color: var(--vv-text);
+	border-color: var(--vv-accent);
+	box-shadow: 0 0 0 .15rem rgba(37, 99, 235, .2);
+}
+
+textarea.vv-input {
+	min-height: 110px;
+	resize: vertical;
+}
+
+.vv-search-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.vv-search-row .vv-input {
+	flex: 1 1 auto;
+}
+
+/* Round icon button next to inputs */
+.vv-icon-btn {
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	border: 1px solid var(--vv-border);
+	background: var(--vv-surface);
+	color: var(--vv-text);
+	font-size: .95rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.vv-icon-btn:hover {
+	background: var(--vv-surface-2);
+}
+
+/* Blue present / primary action button */
+.vv-present-btn {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 32px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--vv-accent);
+	color: #fff;
+	font-weight: 700;
+	letter-spacing: .02em;
+	font-size: .82rem;
+	white-space: nowrap;
+}
+
+.vv-present-btn .vv-ico {
+	font-size: 1em;
+}
+
+.vv-present-btn:hover {
+	background: var(--vv-accent-2);
+}
+
+.vv-present-btn.vv-block {
+	width: 100%;
+	height: 36px;
+	justify-content: center;
+}
+
+.vv-check {
+	margin: 10px 2px;
+	color: var(--vv-muted);
+}
+
+.vv-check .form-check-input:checked {
+	background-color: var(--vv-accent);
+	border-color: var(--vv-accent);
+}
+
+.vv-muted {
+	display: block;
+	color: var(--vv-muted);
+	margin-top: 6px;
+	font-size: .82rem;
+}
+
+/* --------------------------- Results / boxes ---------------------------- */
+.vv-results {
+	min-height: 180px;
+	border-radius: 16px;
+	margin-top: 12px;
+}
+
+/* When empty, show a soft placeholder panel like the mockup */
+.vv-results:empty,
+.vv-results .vv-slides:empty {
+	background: var(--vv-surface);
+}
+
+#resultID:empty {
+	background: var(--vv-surface);
+	min-height: 220px;
+	border-radius: 16px;
+}
+
+.vv-section-head h2 {
+	font-size: 1rem;
+	font-weight: 800;
+	margin: 12px 0 4px;
+	color: var(--vv-text);
+}
+
+/* Single stacked slide box (both language versions inside) */
+.vv-slide {
+	position: relative;
+	border: 1px solid var(--vv-border);
+	border-left: 5px solid var(--sc, var(--vv-accent));
+	background: var(--sc-bg, var(--vv-surface));
+	border-radius: 10px;
+	padding: 10px 12px;
+	margin-bottom: 8px;
+	cursor: pointer;
+	transition: transform .06s ease, box-shadow .12s ease;
+}
+
+.vv-slide:hover {
+	box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
+}
+
+.vv-slide:active {
+	transform: scale(.995);
+}
+
+.vv-slide-primary {
+	font-size: .95rem;
+	font-weight: 700;
+	line-height: 1.45;
+	color: var(--vv-text);
+}
+
+.vv-slide-secondary {
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px dashed var(--vv-border);
+	font-size: .85rem;
+	line-height: 1.45;
+	color: var(--vv-muted);
+}
+
+.vv-slide-secondary:empty {
+	display: none;
+}
+
+/* 5-colour cycle for slides (index % 5) */
+.vv-c0 {
+	--sc: #16a34a;
+	--sc-bg: #eaf8ef;
+}
+
+/* green   */
+.vv-c1 {
+	--sc: #9333ea;
+	--sc-bg: #f4ecfd;
+}
+
+/* purple  */
+.vv-c2 {
+	--sc: #2563eb;
+	--sc-bg: #e9f0fe;
+}
+
+/* blue    */
+.vv-c3 {
+	--sc: #dc2626;
+	--sc-bg: #fdecec;
+}
+
+/* red     */
+.vv-c4 {
+	--sc: #d97706;
+	--sc-bg: #fdf3e4;
+}
+
+/* amber   */
+
+[data-theme="dark"] .vv-c0 {
+	--sc-bg: rgba(22, 163, 74, .16);
+}
+
+[data-theme="dark"] .vv-c1 {
+	--sc-bg: rgba(147, 51, 234, .18);
+}
+
+[data-theme="dark"] .vv-c2 {
+	--sc-bg: rgba(37, 99, 235, .18);
+}
+
+[data-theme="dark"] .vv-c3 {
+	--sc-bg: rgba(220, 38, 38, .16);
+}
+
+[data-theme="dark"] .vv-c4 {
+	--sc-bg: rgba(217, 119, 6, .16);
+}
+
+/* Bible verse boxes */
+.vv-verse-box {
+	border: 1px solid var(--vv-border);
+	border-left: 5px solid var(--vv-accent);
+	background: var(--vv-surface);
+	border-radius: 10px;
+	padding: 9px 12px;
+	margin-bottom: 7px;
+	cursor: pointer;
+	line-height: 1.5;
+	font-size: .92rem;
+}
+
+.vv-verse-box:hover {
+	box-shadow: 0 3px 10px rgba(0, 0, 0, .12);
+}
+
+.vv-vnum {
+	font-weight: 800;
+	color: var(--vv-accent);
+	margin-right: 5px;
+}
+
+/* Search-result chips (song list) */
+.vv-chip-wrap {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin-top: 2px;
+}
+
+.vv-chip {
+	border: 1px solid var(--vv-border);
+	background: var(--vv-surface);
+	color: var(--vv-accent);
+	border-radius: 8px;
+	padding: 6px 10px;
+	font-size: .8rem;
+	font-weight: 600;
+	cursor: pointer;
+	line-height: 1.3;
+}
+
+.vv-chip:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-chip.active {
+	background: var(--vv-accent);
+	color: #fff;
+	border-color: var(--vv-accent);
+}
+
+/* Event item run-order list */
+.vv-item-list {
+	margin-top: 2px;
+}
+
+.vv-item-list .list-group-item {
+	background: var(--vv-surface);
+	color: var(--vv-text);
+	border: 1px solid var(--vv-border);
+	border-radius: 8px !important;
+	margin-bottom: 6px;
+	padding: 8px 12px;
+	font-size: .85rem;
+	font-weight: 600;
+}
+
+.vv-item-list .list-group-item.active {
+	background: var(--vv-accent);
+	border-color: var(--vv-accent);
+	color: #fff;
+}
+
+/* ---------------------- Fixed presentation control bar ------------------ */
+.vv-controlbar {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: 14px;
+	width: min(560px, calc(100% - 24px));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+	background: linear-gradient(90deg, var(--vv-bar-a), var(--vv-bar-b));
+	border-radius: 18px;
+	box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+	z-index: 1030;
+}
+
+.vv-ctrl {
+	background: transparent;
+	border: 0;
+	color: var(--vv-ctrl-fg);
+	font-size: 1.25rem;
+	width: 40px;
+	height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 10px;
+}
+
+.vv-ctrl:hover {
+	background: rgba(255, 255, 255, .12);
+}
+
+/* Prev / next share the flat square-ish style of the other control buttons */
+.vv-ctrl-round {
+	font-size: 1.35rem;
+}
+
+/* --------------------------- Toast (dark aware) ------------------------- */
+[data-theme="dark"] .toast {
+	background-color: var(--vv-surface);
+	color: var(--vv-text);
+}
+
+[data-theme="dark"] .toast-header {
+	background-color: var(--vv-surface-2);
+	color: var(--vv-text);
+}
+
+/* --------------------- Bible book / chapter / verse picker --------------- */
+/* Optional tap driven navigation for the BIBLE tab, switched on from the
+   settings dialog. All colours come from the theme variables above, so light
+   and dark need no extra rules. */
+
+.vv-seg {
+	display: flex;
+	gap: 8px;
+	margin-top: 10px;
+	/* Clear of the reference row above */
+	margin-bottom: 4px;
+}
+
+/* Same 32px height and 8px radius as the PRESENT and icon buttons in the row
+   above, so the two rows line up instead of the testament pair looking oversized */
+.vv-seg-btn {
+	flex: 1 1 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 32px;
+	padding: 0 10px;
+	border: 1px solid var(--vv-border);
+	border-radius: 8px;
+	background: var(--vv-surface);
+	color: var(--vv-text);
+	font-size: .72rem;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.vv-seg-btn:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-seg-btn.active {
+	background: var(--vv-accent);
+	border-color: var(--vv-accent);
+	color: #fff;
+}
+
+/* The book dropdown needs the same breathing room the grids have */
+#biblePickerID .form-select {
+	margin-bottom: 2px;
+}
+
+/* Scrolls rather than pushing the page down - Psalms is 150 chapters and
+   Psalm 119 is 176 verses */
+.vv-numpanel {
+	border: 1px solid var(--vv-border);
+	border-radius: 12px;
+	padding: 8px;
+	max-height: 220px;
+	overflow-y: auto;
+}
+
+.vv-numgrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+	gap: 6px;
+}
+
+.vv-numcell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	/* Touch target */
+	border-radius: 8px;
+	background: var(--vv-surface);
+	color: var(--vv-text);
+	font-size: .86rem;
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+}
+
+.vv-numcell:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-numcell:active {
+	transform: scale(.96);
+}
+
+.vv-numcell.active {
+	background: var(--vv-accent);
+	color: #fff;
+}
+
+/* ------------------------------ Settings dialog ------------------------- */
+/* Bootstrap's modal is light by default - follow the toast overrides above. */
+[data-theme="dark"] .modal-content {
+	background-color: var(--vv-surface);
+	color: var(--vv-text);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+	border-color: var(--vv-border);
+}
+
+[data-theme="dark"] .btn-close {
+	filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ------------------------------ Legacy hooks ---------------------------- */
+/* Kept for any remaining references; new render code uses .vv-slide. */
+.vcClass {
+	padding: 6px;
+}
+
+.column {
+	width: 100%;
+}
+
+.vv-clickable {
+	cursor: pointer;
+}
+
+.red {
+	color: red;
+	text-decoration: none;
+}
+
+a:hover,
+a:link {
+	text-decoration: none;
+}
+
+@media (max-width: 480px) {
+	.vv-nav-row { padding-top: 38px; }
+	.vv-nav-row {
+		padding-top: 38px;
+	}
+
+	.vv-nav .nav-link span {
+		display: none;
+	}
+
+	.vv-nav .nav-link {
+		padding: 8px 14px;
+	}
+
+	.vv-nav .nav-link.active span {
+		display: inline;
+	}
+
+	.vv-present-btn span {
+		display: inline;
+	}
+
+	.vv-timerbar {
+		padding: 8px 10px;
+		gap: 8px;
+	}
+
+	.vv-timerbar-btn {
+		padding: 0 8px;
+		font-size: .74rem;
+	}
+	.vv-timerbar { padding: 8px 10px; gap: 8px; }
+	.vv-timerbar-btn { padding: 0 8px; font-size: .74rem; }
+}
+
+/* ------------------ Song View: Chorus badge, Timing, States ------------------ */
+.vv-auto-list .vv-slide {
+	-webkit-touch-callout: none;
+	user-select: none;
+}
+
+.vv-auto-list .vv-chorus-badge {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--vv-accent);
+	color: #fff;
+	font-size: .7rem;
+	font-weight: 800;
+	line-height: 1;
+	pointer-events: none;
+}
+
+.vv-auto-list .vv-slide.vv-is-live {
+	outline: 2px solid red;
+}
+
+.vv-auto-list .vv-slide.vv-is-next {
+	outline: 2px solid red;
+}
+
+.vv-timing-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px 12px;
+	margin-top: 10px;
+	padding: 8px 10px;
+	border: 1px solid var(--vv-border);
+	border-radius: 10px;
+	background: var(--vv-surface);
+}
+
+.vv-timing-row .vv-label {
+	margin: 0 0 3px;
+}
+
+.vv-timing-field {
+	flex: 0 0 auto;
+}
+
+.vv-timing-input {
+	width: 96px;
+}
+
+.vv-timing-measure {
+	flex: 1 1 auto;
+	min-width: 180px;
+}
+
+.vv-measure-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.vv-measure-btn,
+.vv-measure-save-btn {
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 8px;
+	border: 1px solid var(--vv-border);
+	background: var(--vv-bg);
+	color: var(--vv-text);
+	font-size: .78rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.vv-measure-btn:hover,
+.vv-measure-save-btn:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-measure-btn.is-running {
+	background: #dc2626;
+	border-color: #dc2626;
+	color: #fff;
+}
+
+.vv-measure-display {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .85rem;
+	font-weight: 700;
+	color: var(--vv-text);
+	min-width: 44px;
+}
+
+.vv-measure-saves {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* ------------------ Phase 2: Countdown badge & Timer bar ------------------ */
+.vv-auto-list .vv-live-countdown {
+	position: absolute;
+	bottom: 6px;
+	right: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: #dc2626;
+	color: #fff;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .7rem;
+	font-weight: 700;
+	line-height: 1.3;
+	pointer-events: none;
+}
+
+.vv-timerbar {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+	width: min(560px, calc(100% - 24px));
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 14px;
+	background: linear-gradient(90deg, var(--vv-bar-a), var(--vv-bar-b));
+	color: var(--vv-ctrl-fg);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+	z-index: 1030;
+}
+
+.vv-timerbar-info {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.vv-timerbar-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: .82rem;
+	font-weight: 700;
+}
+
+.vv-timerbar-live {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vv-timerbar-rem {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .82rem;
+	font-weight: 800;
+	color: #fca5a5;
+	flex: 0 0 auto;
+}
+
+.vv-timerbar-next {
+	font-size: .72rem;
+	opacity: .82;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vv-timerbar-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+
+.vv-timerbar-btn {
+	height: 30px;
+	padding: 0 10px;
+	border: 1px solid rgba(255, 255, 255, .28);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, .12);
+	color: var(--vv-ctrl-fg);
+	font-size: .76rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.vv-timerbar-btn:hover {
+	background: rgba(255, 255, 255, .22);
+}
+
+.vv-timerbar-stop {
+	background: rgba(220, 38, 38, .85);
+	border-color: rgba(220, 38, 38, .95);
+}
+
+.vv-timerbar-stop:hover {
+	background: #dc2626;
+}
+
+/* ------------------ Phase 3: Auto-advance Kill Switch ------------------ */
+.vv-auto-kill {
+	position: fixed;
+	top: env(safe-area-inset-top, 0px);
+	right: 10px;
+	z-index: 1100;
+	margin-top: 4px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	border: 1px solid var(--vv-border);
+	background: var(--vv-surface);
+	color: var(--vv-muted);
+	font-size: .72rem;
+	font-weight: 800;
+	letter-spacing: .04em;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+	cursor: pointer;
+}
+
+.vv-auto-kill:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-auto-kill.is-enabled {
+	background: #16a34a;
+	border-color: #16a34a;
+	color: #fff;
+}
+
+.vv-timing-row { display: none; }
+body.vv-show-timing .vv-timing-row { display: block; }
+
+/* ------------------ Phase 2: Countdown badge & Timer bar ------------------ */
+.vv-auto-list .vv-live-countdown {
+	position: absolute;
+	bottom: 6px;
+	right: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: #dc2626;
+	color: #fff;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .7rem;
+	font-weight: 700;
+	line-height: 1.3;
+	pointer-events: none;
+}
+
+.vv-timerbar {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+	width: min(560px, calc(100% - 24px));
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 14px;
+	background: linear-gradient(90deg, var(--vv-bar-a), var(--vv-bar-b));
+	color: var(--vv-ctrl-fg);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+	z-index: 1030;
+}
+
+.vv-timerbar-info {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.vv-timerbar-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: .82rem;
+	font-weight: 700;
+}
+
+.vv-timerbar-live {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vv-timerbar-rem {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .82rem;
+	font-weight: 800;
+	color: #fca5a5;
+	flex: 0 0 auto;
+}
+
+.vv-timerbar-next {
+	font-size: .72rem;
+	opacity: .82;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.vv-timerbar-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+
+.vv-timerbar-btn {
+	height: 30px;
+	padding: 0 10px;
+	border: 1px solid rgba(255, 255, 255, .28);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, .12);
+	color: var(--vv-ctrl-fg);
+	font-size: .76rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.vv-timerbar-btn:hover {
+	background: rgba(255, 255, 255, .22);
+}
+
+.vv-timerbar-stop {
+	background: rgba(220, 38, 38, .85);
+	border-color: rgba(220, 38, 38, .95);
+}
+
+.vv-timerbar-stop:hover {
+	background: #dc2626;
+}
+/* ------------------ Phase 3: Auto-advance Kill Switch ------------------ */
+.vv-auto-kill {
+	position: fixed;
+	top: env(safe-area-inset-top, 0px);
+	right: 10px;
+	z-index: 1100;
+	margin-top: 4px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: 999px;
+	border: 1px solid var(--vv-border);
+	background: var(--vv-surface);
+	color: var(--vv-muted);
+	font-size: .72rem;
+	font-weight: 800;
+	letter-spacing: .04em;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+	cursor: pointer;
+}
+
+.vv-auto-kill:hover {
+	background: var(--vv-surface-2);
+}
+
+.vv-auto-kill.is-enabled {
+	background: #16a34a;
+	border-color: #16a34a;
+	color: #fff;
+}
+
+.vv-timing-row { display: none; }
+body.vv-show-timing .vv-timing-row { display: block; }
+
+
+/* Recent Verses split view (Phase R2-C) */
+.vv-recent-split {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+.vv-recent-col {
+	flex: 0 0 36%;
+	min-width: 140px;
+	max-height: 70vh;
+	overflow-y: auto;
+}
+.vv-recent-chapter-col {
+	flex: 1 1 64%;
+}
+.vv-recent-active {
+	background: var(--vv-accent) !important;
+	color: #fff !important;
+	border-color: var(--vv-accent) !important;
+}
+.vv-verse-box.vv-recent-selected {
+	border: 2px solid var(--vv-accent);
+	border-left: 6px solid var(--vv-accent);
+}
+.vv-recent-v2 {
+	margin-top: 4px;
+	opacity: 0.9;
+}
+@media (max-width: 600px) {
+	.vv-recent-split {
+		flex-direction: row;
+		gap: 6px;
+	}
+	.vv-recent-col {
+		flex: 0 0 22%;
+		min-width: 64px;
+		max-width: 84px;
+		max-height: 70vh;
+		overflow-y: auto;
+	}
+	.vv-recent-col .list-group-item {
+		font-size: 0.8rem;
+		padding: 6px 6px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.vv-recent-chapter-col {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: none;
+		width: 100%;
+		max-height: 70vh;
+		overflow-y: auto;
+	}
+	.vv-recent-chapter-col .vv-verse-box {
+		padding: 6px 8px;
+		width: auto;
+		max-width: none;
+	}
+}
+
+
+/* Remote version dropdowns in Recent tab (Phase R3-D) */
+.vv-remote-ver-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px 10px;
+	margin-bottom: 10px;
+}
+.vv-remote-ver-item {
+	flex: 1 1 120px;
+	min-width: 110px;
+}
+.vv-remote-ver-status {
+	font-size: 0.85rem;
+	color: var(--vv-muted, #64748b);
+	min-height: 1.2em;
+}
+
+
+/* Bible tab font match to Recent tab (Phase R3-F) */
+#resultID .vv-verse-box {
+	font-family: inherit !important;
+	font-size: .92rem;
+	line-height: 1.5;
+}
+
+
+/* Bible chapter heading & Custom slide draft preview (Phase R3-G) */
+.vv-bible-chapter-title {
+	font-weight: 700;
+	font-size: 1rem;
+	margin: 10px 0 6px;
+	color: var(--vv-text);
+}
+.vv-bible-chapter-title:empty {
+	display: none;
+}
+.vv-custom-preview {
+	margin: 10px 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.vv-custom-card {
+	border: 1px solid var(--vv-border);
+	background: var(--vv-surface);
+	border-radius: 8px;
+	padding: 8px 10px;
+	white-space: pre-wrap;
+	font-size: 0.9rem;
+}
+.vv-custom-card-num {
+	font-weight: 700;
+	font-size: 0.78rem;
+	color: var(--vv-accent);
+	margin-bottom: 4px;
+}

@@ -1,0 +1,98 @@
+<!--
+    HTML FOR THE EVENTS TAB (left side)
+    List of events with color dot; right-click for Edit / Change theme / Delete
+    July 9, 2026
+-->
+
+<div class="row py-2 px-1">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <label class="fw-bold">EVENTS</label>
+        <div>
+            <a href="#" class="btn btn-secondary btn-sm" id="evt_newID" data-bs-toggle="tooltip"
+                data-bs-placement="bottom" title="Add a new event"><i class="bi-plus-lg"></i> NEW EVENT</a>
+            <a href="#" class="btn btn-secondary btn-sm" id="evt_importID" data-bs-toggle="tooltip"
+                data-bs-placement="bottom" title="Import an exported event"><i class="bi-box-arrow-in-down"></i> IMPORT</a>
+        </div>
+    </div>
+</div>
+
+<div class="row py-1 px-1">
+    <div class="col-12">
+        <div id="evt_listID" class="list-group">
+        </div>
+    </div>
+</div>
+
+
+<!-- EVENT CONTEXT MENU (right-click) -->
+<div id="vvEventContextMenu" class="vv-context-menu" style="display:none;">
+    <a href="#" id="vvEventContextMenu_edit" class="vv-context-menu-item">
+        <i class="bi-pencil"></i> Edit
+    </a>
+    <a href="#" id="vvEventContextMenu_theme" class="vv-context-menu-item">
+        <i class="bi-palette"></i> Change Theme
+    </a>
+    <a href="#" id="vvEventContextMenu_export" class="vv-context-menu-item">
+        <i class="bi-box-arrow-up"></i> Export
+    </a>
+    <a href="#" id="vvEventContextMenu_clear" class="vv-context-menu-item">
+        <i class="bi-eraser"></i> Clear Items
+    </a>
+    <a href="#" id="vvEventContextMenu_delete" class="vv-context-menu-item">
+        <i class="bi-trash"></i> Delete
+    </a>
+</div>
+
+
+<!-- EVENT NEW/EDIT DIALOG -->
+<div class="modal fade" id="vvEventEdit_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vvEventEdit_header">NEW EVENT</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvEventEdit_name">Name</label>
+                    <input type="text" class="form-control" id="vvEventEdit_name"
+                        placeholder="Sunday Service">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvEventEdit_date">Date</label>
+                    <input type="date" class="form-control" id="vvEventEdit_date">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Label Color</label>
+                    <div id="vvEventEdit_colors"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvEventEdit_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    id="vvEventEdit_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- EVENT CHANGE THEME DIALOG -->
+<div class="modal fade" id="vvEventTheme_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">EVENT THEME</h5>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2">The selected theme is used when presenting items from this event.</p>
+                <select class="form-select" size="8" id="vvEventTheme_list">
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvEventTheme_set">SET</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    id="vvEventTheme_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>

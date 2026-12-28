@@ -1,0 +1,93 @@
+<!-- As a heading -->
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <div class="row py-2">
+      <div class="col-5">
+        <span class="navbar-brand mb-0 h1">VerseVIEW</span>
+      </div>
+      <div class="col-5">
+        <div class="d-flex align-items-center gap-2" role="group" aria-label="Control">
+
+          <!-- Navigation -->
+          <div class="btn-group btn-group-sm" role="group" aria-label="Slide Navigation">
+            <button type="button" id="iconPrev" class="btn btn-secondary" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Previous Slide"><i class="bi-arrow-left-circle"></i></button>
+            <button type="button" id="iconNext" class="btn btn-secondary" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Next Slide"><i class="bi-arrow-right-circle"></i></button>
+          </div>
+
+          <!-- Output state -->
+          <div class="btn-group btn-group-sm" role="group" aria-label="Output State">
+            <button type="button" id="iconBlank" class="btn btn-secondary" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Blank Presentation"><i class="bi-tv"></i></button>
+            <button type="button" id="iconLogo" class="btn btn-secondary" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Logo Presentation"><i class="bi-fullscreen"></i></button>
+            <button type="button" id="iconThemeOnly" class="btn btn-secondary" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Show Theme Only"><i class="bi-image"></i></button>
+          </div>
+
+          <!-- Close presentation windows -->
+          <div class="btn-group btn-group-sm" role="group" aria-label="Close Presentation">
+            <button type="button" id="iconClose" class="btn btn-secondary" style="padding-inline:.85rem;" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Close Main Presentation"><i class="bi-x-square"></i></button>
+            <button type="button" id="iconAuxClose" class="btn btn-secondary" style="padding-inline:.85rem;" data-bs-toggle="tooltip"
+              data-bs-placement="bottom" title="Close Aux Presentation"><i class="bi-x-diamond"></i></button>
+          </div>
+
+          <!-- FOR TEST -->
+          <!--<button type="button" id="iconvideoplay" class="btn btn-secondary" data-bs-toggle="tooltip"
+          data-bs-placement="bottom" title="Next Slide"><i class="bi-play"></i></button>-->
+
+        </div>
+      </div>
+
+      
+
+
+    </div>
+
+    <div class="col-4 d-flex align-items-center gap-2" id="vvVersionStrip">
+      <div class="d-flex align-items-center gap-1">
+        <label for="vvPrimaryVersionSelect" class="small mb-0">Primary</label>
+        <select id="vvPrimaryVersionSelect" class="form-select form-select-sm"></select>
+      </div>
+      <div class="d-flex align-items-center gap-1">
+        <label for="vvSecondaryVersionSelect" class="small mb-0">Secondary</label>
+        <select id="vvSecondaryVersionSelect" class="form-select form-select-sm"></select>
+      </div>
+      <label id="statustext" class="ms-2"></label>
+    </div>
+
+
+    <ul class="nav navbar-nav navbar-right">
+      <li>
+        <button type="button" id="themeDesignerBtn" class="text-primary btn btn-outline-dark"
+          title="Theme Designer: set the look for songs and verses">
+          <i class="bi-palette"></i> THEME DESIGNER
+        </button>
+        <button type="button" id="slideDesignerBtn" class="text-primary btn btn-outline-dark"
+          title="Slide Designer: create your own slides">
+          <i class="bi-easel"></i> SLIDE DESIGNER
+        </button>
+        <button type="button" id="previewicon" class="text-primary btn btn-outline-dark" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          title="Preview: see what each screen is showing">
+          <i class="bi-window-stack"></i>
+        </button>
+        <button type="button" id="remoteicon" class="text-primary btn btn-outline-dark" data-bs-toggle="tooltip" data-bs-placement="left"
+          title="Remote">
+          <i class="bi-wifi"></i>
+      </button>
+        <button type="button" id="darmodeicon" class="text-primary btn btn-outline-dark" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          title="Color Mode">
+          <i class="bi-circle-half"></i>
+    </button>
+        <button type="button" id="iconSettings" class="text-primary btn btn-outline-dark d-none" data-bs-toggle="tooltip" data-bs-placement="bottom"
+          title="Settings">
+          <i class="bi-gear"></i>
+    </button>
+      </li>
+    </ul>
+
+
+  </div>
+</nav>

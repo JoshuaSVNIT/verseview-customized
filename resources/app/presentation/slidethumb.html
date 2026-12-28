@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+	SLIDE BUILDER THUMBNAIL RENDERER
+	Loaded in a hidden offscreen window by mainApp/slides/slidethumbs.js.
+	Draws one slide with sliderender.js (same code as the presentation) and
+	resolves once images/fonts/video first frame are ready, then main captures it.
+	Sept 25, 2026
+-->
+<html>
+<head>
+	<meta charset="utf-8">
+	<link rel="stylesheet" href="../fonts.css">
+	<style>
+		html, body { margin: 0; padding: 0; background: #000; overflow: hidden; width: 100%; height: 100%; }
+		#thumbStage { position: absolute; }
+	</style>
+	<script src="./sliderender.js"></script>
+</head>
+<body>
+	<div id="thumbStage"><div id="thumbLayer"></div></div>
+	<script>
+		//Called from main with executeJavaScript. Returns a promise that resolves
+		//when the slide is ready to be captured (bounded by a timeout).
+		function renderForThumb(data){
+			vvSlide_fitStage(document.getElementById('thumbStage'), window.innerWidth, window.innerHeight);
+			const stage = document.getElementById('thumbLayer');
+			vvSlide_render(stage, data.slide, { "assetRoot": data.assetRoot, "deck": data.deck, "videoPoster": true });
+
+			const waits = [];
+			for (const img of stage.querySelectorAll('img')){
+				if (!img.complete){
+					waits.push(new Promise(r => { img.onload = r; img.onerror = r; }));
+				}
+			}
+			//Background images are CSS - load them through an Image to know when they are ready
+			for (const d of stage.querySelectorAll('.vvs-bg div')){
+				const m = /url\("?(.*?)"?\)/.exec(d.style.backgroundImage || "");
+				if (m){
+					waits.push(new Promise(r => { const i = new Image(); i.onload = r; i.onerror = r; i.src = m[1]; }));
+				}
+			}
+			for (const v of stage.querySelectorAll('video')){
+				waits.push(new Promise(r => { v.addEventListener('seeked', r, { once: true }); v.addEventListener('error', r, { once: true }); }));
+			}
+			if (document.fonts && document.fonts.ready){
+				waits.push(document.fonts.ready);
+			}
+
+			const timeout = new Promise(r => setTimeout(r, 3000));
+			return Promise.race([Promise.all(waits), timeout]).then(function () {
+				vvSlide_applyAutoFit(stage);
+				return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
+			});
+		}
+	</script>
+</body>
+</html>

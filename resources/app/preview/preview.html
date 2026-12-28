@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VerseVIEW Preview</title>
+    <link href="../node_modules/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="./preview.css">
+</head>
+
+<body>
+    <div id="pv_toolbar">
+        <button type="button" id="pv_pause" class="pv_btn" title="Pause or resume the live preview">
+            <i class="bi-pause-fill"></i> <span>Pause</span>
+        </button>
+        <button type="button" id="pv_refresh" class="pv_btn" title="Re-read the screens and update every picture now">
+            <i class="bi-arrow-clockwise"></i> <span>Refresh</span>
+        </button>
+
+        <span class="pv_sep"></span>
+
+        <div class="pv_group" role="group" aria-label="Layout">
+            <button type="button" id="pv_modeTiled" class="pv_btn pv_toggle" title="Tiles in a grid, in screen order">
+                <i class="bi-grid"></i> <span>Tiled</span>
+            </button>
+            <button type="button" id="pv_modeArranged" class="pv_btn pv_toggle" title="Tiles placed as the screens are arranged in the operating system">
+                <i class="bi-columns-gap"></i> <span>As arranged</span>
+            </button>
+        </div>
+
+        <span id="pv_status"></span>
+    </div>
+
+    <div id="pv_stage"></div>
+
+    <script src="./preview.js"></script>
+</body>
+
+</html>

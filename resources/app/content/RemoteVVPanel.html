@@ -1,0 +1,202 @@
+<div class="modal" tabindex="-1" id="p1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Remote VerseVIEW Setup</h5>
+            </div>
+            <div class="modal-body">
+                <div class="container-fluid px-0">
+
+                    <!-- SERVER: address, port, on/off -->
+                    <div class="row g-2 align-items-end">
+                        <div class="col-5">
+                            <label class="form-label mb-1" for="configIPaddr">IP Address or Hostname</label>
+                            <select class="form-select form-select-sm" aria-label="Select IP Address" id="configIPaddr">
+                                <option value="1" selected>127.0.0.1</option>
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label mb-1" for="configRemotePort">Port</label>
+                            <input type="text" class="form-control form-control-sm" id="configRemotePort"
+                                placeholder="49152 to 65535" aria-label="Port Number" value="50000">
+                        </div>
+                        <div class="col-4">
+                            <a href="#" class="btn btn-secondary btn-sm w-100" id="saveRemoteVVSettings">ENABLE</a>
+                        </div>
+                    </div>
+                    <!-- Kept for the code that reads the selected address -->
+                    <input type="hidden" id="configRemoteHostname" value="">
+                    <div class="small text-muted mt-1" id="remoteVVStatus">Remote VerseVIEW Disabled</div>
+
+                    <!-- LINK: page, link, copy, open, QR -->
+                    <div class="border rounded p-2 mt-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-4">
+                                <select name="select" class="form-select form-select-sm" id="remoteVVRemoteFunc" aria-label="Page to link to">
+                                    <option value=1>Control</option>
+                                    <!-- One page renders every stage theme now, so there is a
+                                         single link. Which theme it shows is the one picked
+                                         under Screens > Stageview Screen Setup. -->
+                                    <option value=20>Draw (highlight and draw)</option>
+                                    <option value=21>Messenger (team chat)</option>
+                                    <option value=2>Stageview</option>
+                                    <option value=6>Lower Third A Primary</option>
+                                    <option value=7>Lower Third A Secondary</option>
+                                    <option value=8>Lower Third B</option>
+                                    <option value=9>Lower Third C</option>
+                                    <option value=10>Lower Third D</option>
+                                    <option value=11>Lower Third D2</option>
+                                    <option value=12>Lower Third E2</option>
+                                    <option value=13>Lower Third G</option>
+                                    <option value=14>Lower Third H</option>
+                                    <option value=15>Lower Third Arabic</option>
+                                </select>
+                            </div>
+                            <div class="col-8">
+                                <input type="text" class="form-control form-control-sm" id="configRemoteLink"
+                                    placeholder="Link to Remote" aria-label="Remote link" value="" disabled>
+                            </div>
+                        </div>
+                        <div class="mt-2 d-flex gap-2 align-items-center">
+                            <a href="#" class="btn btn-secondary btn-sm" id="configRemoteCopy">COPY</a>
+                            <a href="#" class="btn btn-secondary btn-sm" id="configRemoteOpen" title="Open this page in the browser on this computer">OPEN</a>
+                            <a href="#" class="btn btn-secondary btn-sm" id="configRemoteQR" title="Show a QR code for phones">QR CODE</a>
+                            <small class="text-muted ms-2" id="configRemoteCopied"></small>
+                        </div>
+                        <div class="mt-2" id="qrcode" style="display:none"></div>
+                    </div>
+
+                    <div class="alert alert-warning py-1 px-2 small mt-3 mb-2" id="remoteOffNote" style="display:none">
+                        Remote is off. Switches below are saved, but phones can not reach these pages until you press ENABLE.
+                    </div>
+
+                    <!-- SECTIONS: one open at a time. The switch sits in the header so On/Off is visible without opening. -->
+                    <div class="accordion mt-3" id="remoteSections">
+
+                        <!-- REMOTE CONTROL PIN: protects the commands that control the presentation.
+                             Stage view and lower thirds never ask for the PIN. -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header d-flex align-items-center">
+                                <button class="accordion-button collapsed flex-grow-1" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#secControl" data-func="1" aria-expanded="false" aria-controls="secControl">
+                                    Remote control PIN <span class="badge text-bg-secondary ms-2" id="chipControl"></span>
+                                </button>
+                                <div class="form-check form-switch m-0 px-3 d-flex align-items-center" title="Require the PIN to control VerseVIEW">
+                                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="remotePinRequired" aria-label="Require PIN to control" checked>
+                                </div>
+                            </h2>
+                            <div id="secControl" class="accordion-collapse collapse" data-bs-parent="#remoteSections">
+                                <div class="accordion-body">
+                                    <div class="row g-2 align-items-center" id="remotePinRow">
+                                        <div class="col-3">
+                                            <input type="password" class="form-control form-control-sm text-center" id="remotePinValue"
+                                                maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Remote PIN" disabled>
+                                        </div>
+                                        <div class="col-9">
+                                            <a href="#" class="btn btn-secondary btn-sm" id="remotePinShow">SHOW</a>
+                                            <a href="#" class="btn btn-secondary btn-sm" id="remotePinNew">NEW PIN</a>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Screens that only display data (stage view, lower thirds) never ask for the PIN.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DRAW on the main screen from a tablet or phone -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header d-flex align-items-center">
+                                <button class="accordion-button collapsed flex-grow-1" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#secDraw" data-func="20" aria-expanded="false" aria-controls="secDraw">
+                                    Draw on the main screen <span class="badge text-bg-secondary ms-2" id="chipDraw"></span>
+                                </button>
+                                <div class="form-check form-switch m-0 px-3 d-flex align-items-center" title="Allow drawing from a tablet or phone">
+                                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="remoteDrawEnabled" aria-label="Enable drawing on the main screen">
+                                </div>
+                            </h2>
+                            <div id="secDraw" class="accordion-collapse collapse" data-bs-parent="#remoteSections">
+                                <div class="accordion-body">
+                                    <p class="mb-2 small">Highlight words and draw on the main screen from a tablet or phone. Uses the remote control PIN.</p>
+                                    <a href="#" class="btn btn-secondary btn-sm" id="drawOpen">OPEN DRAW PAGE</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MESSENGER: team chat for choir, musicians and media team. Has its own PIN, never the remote control PIN.
+                             The chat itself is read and written on the Messenger page, not here. -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header d-flex align-items-center">
+                                <button class="accordion-button collapsed flex-grow-1" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#secMessenger" data-func="21" aria-expanded="false" aria-controls="secMessenger">
+                                    Messenger (team chat) <span class="badge text-bg-secondary ms-2" id="chipMessenger"></span>
+                                </button>
+                                <div class="form-check form-switch m-0 px-3 d-flex align-items-center" title="Turn Messenger on or off">
+                                    <input class="form-check-input ms-0" type="checkbox" role="switch" id="messengerEnabled" aria-label="Enable Messenger">
+                                </div>
+                            </h2>
+                            <div id="secMessenger" class="accordion-collapse collapse" data-bs-parent="#remoteSections">
+                                <div class="accordion-body" id="messengerBox">
+                                    <div class="row g-2 align-items-center">
+                                        <div class="col-3">
+                                            <input type="password" class="form-control form-control-sm text-center" id="messengerPinValue"
+                                                maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Messenger PIN" disabled>
+                                        </div>
+                                        <div class="col-9">
+                                            <a href="#" class="btn btn-secondary btn-sm" id="messengerPinShow">SHOW</a>
+                                            <a href="#" class="btn btn-secondary btn-sm" id="messengerPinNew">NEW PIN</a>
+                                            <small class="text-muted ms-1">Not the remote control PIN</small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        <a href="#" class="btn btn-secondary btn-sm" id="messengerOpen">OPEN MESSENGER</a>
+                                        <a href="#" class="btn btn-secondary btn-sm" id="messengerInvite" title="Copy the link and PIN as a message to paste to the team">COPY INVITE</a>
+                                        <a href="#" class="btn btn-secondary btn-sm" id="messengerClear">CLEAR ALL MESSAGES</a>
+                                    </div>
+                                    <div class="mt-2"><small class="text-muted" id="messengerOnline">Nobody online</small></div>
+
+                                    <!-- Quick words shown as chips on the phone page. Tapping a chip only adds the phrase to the message. -->
+                                    <div class="mt-2">
+                                        <a href="#" class="small text-decoration-none" data-bs-toggle="collapse" data-bs-target="#secQuickWords"
+                                            role="button" aria-expanded="false" aria-controls="secQuickWords" id="quickWordsToggle">&#9656; Quick phrases</a>
+                                    </div>
+                                    <div class="collapse mt-2" id="secQuickWords">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-5"><small class="text-muted">Chips shown on the phone</small></div>
+                                            <div class="col-7">
+                                                <select class="form-select form-select-sm" id="messengerLearn" aria-label="Learn new phrases">
+                                                    <option value="auto">Learn: add automatically</option>
+                                                    <option value="suggest">Learn: suggest only</option>
+                                                    <option value="off">Learn: off</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="py-2">
+                                            <div id="messengerChips" class="d-flex flex-wrap gap-1" style="max-height:120px; overflow-y:auto;"></div>
+                                        </div>
+                                        <div class="pb-2" id="messengerSuggestRow" style="display:none">
+                                            <small class="text-muted">Suggested:</small>
+                                            <div id="messengerSuggest" class="d-flex flex-wrap gap-1"></div>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-9">
+                                                <input type="text" class="form-control form-control-sm" id="messengerChipText" maxlength="24"
+                                                    placeholder="New quick phrase" autocomplete="off" aria-label="New quick phrase">
+                                            </div>
+                                            <div class="col-3">
+                                                <a href="#" class="btn btn-secondary btn-sm" id="messengerChipAdd">ADD</a>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted" id="messengerChipNote">Phrases marked auto were learned from chat. Keep makes one permanent; Never removes it for good.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">CLOSE</button>
+            </div>
+        </div>
+    </div>
+</div>

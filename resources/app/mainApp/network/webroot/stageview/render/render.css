@@ -1,0 +1,39 @@
+/*
+	VERSEVIEW STAGEVIEW - GENERIC THEME RENDERER
+	Sept 6, 2026
+
+	Layering only. Everything a theme controls (positions, colours, fonts, borders)
+	is applied from stagetheme.js - nothing about a particular look belongs here.
+
+	The still background is painted on .theme1 (body) by stageview.css, so only the
+	video layer and the overlay tint need rules of their own.
+*/
+
+#stageVideoID {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: 0;
+	display: none;			/* shown by stagetheme.js for a motion background */
+}
+
+.stageoverlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: #000000;
+	mix-blend-mode: overlay;
+	z-index: 1;
+	display: none;			/* shown by stagetheme.js when the theme enables it */
+}
+
+/* The text boxes are position:fixed (stageview.css .textStyle), so they only need
+   to sit above the background layers. */
+#mainContainer {
+	z-index: 2;
+}

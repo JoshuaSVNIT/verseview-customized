@@ -1,0 +1,24 @@
+# Backups (on disk only, not needed to run the app)
+_checkpoints/
+INVENTORY.txt
+INVENTORY-TREE.txt
+.git-old/
+
+# Old search snapshots (the search reads the live database directly)
+songsearch/snapshot/
+songsearch/search.html
+
+# Build and temp files
+__pycache__/
+*.pyc
+*.bak
+*.pre*
+*.merged-*
+*.log
+*.db-journal
+
+# OS and editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

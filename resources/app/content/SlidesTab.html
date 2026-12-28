@@ -1,0 +1,311 @@
+<!--
+    HTML FOR THE SLIDES TAB (right side)
+    Items of the selected event shown as an accordion;
+    lyrics/verses render as slide cards / verse table like the Lyrics tab and Bible search
+    July 9, 2026
+-->
+
+<div class="row py-2 px-1">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <label class="fw-bold" id="sl_eventNameID">No event selected</label>
+        <div>
+            <div class="btn-group" id="sl_addGroupID" style="display:none;">
+                <a href="#" class="btn btn-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="bi-plus-lg"></i> ADD ITEM</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" id="sl_addCustomID"><i class="bi-card-text"></i> Custom Text</a></li>
+                    <li><a class="dropdown-item" href="#" id="sl_addMediaID"><i class="bi-image"></i> Media (Image/Video)</a></li>
+                    <li><a class="dropdown-item" href="#" id="sl_addWidgetID"><i class="bi-clock"></i> Widget (Clock/Timer/...)</a></li>
+                    <li><a class="dropdown-item" href="#" id="sl_addSlideDeckID"><i class="bi-easel"></i> Slide Deck (Slide Designer)</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- VIDEO PLAYBACK CONTROL BAR - appears while a video is being presented -->
+<div class="row py-1 px-1" id="sl_mediaCtrlID" style="display:none;">
+    <div class="col-12 d-flex align-items-center gap-2 border rounded p-2">
+        <a href="#" class="btn btn-secondary btn-sm" id="sl_mc_play" title="Play / Pause"><i class="bi-pause-fill" id="sl_mc_playicon"></i></a>
+        <a href="#" class="btn btn-secondary btn-sm" id="sl_mc_stop" title="Stop (back to start)"><i class="bi-stop-fill"></i></a>
+        <a href="#" class="btn btn-secondary btn-sm" id="sl_mc_mute" title="Mute / Unmute"><i class="bi-volume-up-fill" id="sl_mc_muteicon"></i></a>
+        <input type="range" class="form-range flex-grow-1" id="sl_mc_seek" min="0" max="100" step="0.1" value="0">
+        <span class="small text-nowrap" id="sl_mc_time">0:00 / 0:00</span>
+        <a href="#" class="btn btn-secondary btn-sm" id="sl_mc_clear" title="Clear from presentation"><i class="bi-x-lg"></i> CLEAR</a>
+    </div>
+</div>
+
+<div class="row py-1 px-1">
+    <div class="col-12">
+        <div class="accordion" id="sl_accordionID">
+            <div class="text-muted p-2" id="sl_emptyID">Select an event in the EVENTS tab, then add songs or verses to it.</div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD CUSTOM ITEM DIALOG -->
+<div class="modal fade" id="vvCustomItem_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vvCustomItem_header">CUSTOM ITEM</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvCustomItem_name">Name</label>
+                    <input type="text" class="form-control" id="vvCustomItem_name"
+                        placeholder="Announcements">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvCustomItem_text">Text - leave two blank lines between slides. Each slide can have multiple lines.</label>
+                    <textarea class="form-control" id="vvCustomItem_text" rows="12"
+                        placeholder="First slide line one&#10;First slide line two&#10;&#10;&#10;Second slide text"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvCustomItem_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    id="vvCustomItem_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD MEDIA ITEM DIALOG -->
+<div class="modal fade" id="vvMediaItem_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">MEDIA ITEM</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvMediaItem_name">Name</label>
+                    <input type="text" class="form-control" id="vvMediaItem_name"
+                        placeholder="Announcement Video">
+                </div>
+                <div class="mb-2">
+                    <a href="#" class="btn btn-secondary btn-sm" id="vvMediaItem_browse"><i class="bi-folder2-open"></i>
+                        BROWSE</a>
+                    <span class="ms-2 small text-muted">jpg, png, mp4, mov - one or more files</span>
+                </div>
+                <div class="mb-2 small" id="vvMediaItem_files"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvMediaItem_save">ADD</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    id="vvMediaItem_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- SLIDESHOW OPTIONS DIALOG -->
+<div class="modal fade" id="vvSlideshow_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">SLIDESHOW OPTIONS</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvSlideshow_interval">Slide change every</label>
+                    <select class="form-select" id="vvSlideshow_interval">
+                        <option value="1">1 second</option>
+                        <option value="2">2 seconds</option>
+                        <option value="3" selected>3 seconds</option>
+                        <option value="4">4 seconds</option>
+                        <option value="5">5 seconds</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvSlideshow_transition">Transition</label>
+                    <select class="form-select" id="vvSlideshow_transition">
+                        <option value="dissolve" selected>Cross Dissolve</option>
+                        <option value="fadeblack">Fade to Black</option>
+                        <option value="slideleft">Slide Left</option>
+                        <option value="slideright">Slide Right</option>
+                        <option value="none">None (cut)</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Background music (mp3)</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="#" class="btn btn-secondary btn-sm" id="vvSlideshow_browse"><i class="bi-folder2-open"></i> BROWSE</a>
+                        <span class="small text-truncate flex-grow-1" id="vvSlideshow_musicname">None</span>
+                        <a href="#" class="btn btn-secondary btn-sm" id="vvSlideshow_clearmusic"><i class="bi-x-lg"></i></a>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvSlideshow_volume">Music volume: <span id="vvSlideshow_volumeval">50</span>%</label>
+                    <input type="range" class="form-range" id="vvSlideshow_volume" min="0" max="100" step="5" value="50">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvSlideshow_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="vvSlideshow_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ITEM CONFIG DIALOG (per-item theme + screen target) -->
+<div class="modal fade" id="vvItemConfig_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vvItemConfig_header">CONFIGURE ITEM</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3" id="vvItemConfig_themeRow">
+                    <label class="form-label" for="vvItemConfig_theme">Theme</label>
+                    <select class="form-select" id="vvItemConfig_theme"></select>
+                    <div class="form-text">All slides in this item use this theme. "Use event theme" follows the event's theme.</div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvItemConfig_screen">Present on</label>
+                    <select class="form-select" id="vvItemConfig_screen">
+                        <option value="main">Main Screen</option>
+                        <option value="aux">Aux Screen</option>
+                    </select>
+                    <div class="form-text">Send this item to the Aux screen instead of the main output.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvItemConfig_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="vvItemConfig_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- WIDGET DIALOG (add and edit) -->
+<div class="modal fade" id="vvWidget_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vvWidget_header">ADD WIDGET</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvWidget_type">Widget type</label>
+                    <select class="form-select" id="vvWidget_type">
+                        <option value="clock">Clock</option>
+                        <option value="countdown">Countdown Timer</option>
+                        <option value="stopwatch">Stopwatch</option>
+                        <option value="countdownToDate">Countdown to Date</option>
+                        <!-- Next Up hidden until implemented: <option value="nextup">Next Up (service order)</option> -->
+                        <option value="ticker">Ticker (static text)</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="vvWidget_name">Name</label>
+                    <input type="text" class="form-control" id="vvWidget_name" placeholder="Clock">
+                </div>
+                <div class="mb-2" id="vvWidget_row_format24">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="vvWidget_format24"><label class="form-check-label" for="vvWidget_format24">24 hour format</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="vvWidget_showSeconds" checked><label class="form-check-label" for="vvWidget_showSeconds">Show seconds</label></div>
+                </div>
+                <div class="mb-2" id="vvWidget_row_duration">
+                    <label class="form-label" for="vvWidget_duration">Duration (minutes)</label>
+                    <input type="number" class="form-control" id="vvWidget_duration" min="0" step="0.5" value="5">
+                </div>
+                <div class="mb-2" id="vvWidget_row_target">
+                    <label class="form-label" for="vvWidget_target">Target date and time</label>
+                    <input type="datetime-local" class="form-control" id="vvWidget_target">
+                </div>
+                <div class="mb-2" id="vvWidget_row_count">
+                    <label class="form-label" for="vvWidget_count">Number of items to show</label>
+                    <input type="number" class="form-control" id="vvWidget_count" min="1" max="10" value="3">
+                </div>
+                <div class="mb-2" id="vvWidget_row_label">
+                    <label class="form-label" for="vvWidget_label">Label (shown under the time)</label>
+                    <input type="text" class="form-control" id="vvWidget_label" placeholder="Service starts in">
+                </div>
+                <div class="mb-2" id="vvWidget_row_text">
+                    <label class="form-label" for="vvWidget_text">Text</label>
+                    <textarea class="form-control" id="vvWidget_text" rows="4"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Header color</label>
+                    <div id="vvWidget_colors"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvWidget_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="vvWidget_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- MEDIA PREVIEW DIALOG - right click a media slide to see it larger -->
+<div class="modal fade" id="vvMediaPreview_main" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-truncate" id="vvMediaPreview_title">PREVIEW</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center" id="vvMediaPreview_body"></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- EDIT SLIDE DIALOG -->
+<div class="modal fade" id="vvSlideEdit_main" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="vvSlideEdit_header">EDIT SLIDE</h5>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label" for="vvSlideEdit_text1">Slide text</label>
+                    <textarea class="form-control" id="vvSlideEdit_text1" rows="5"></textarea>
+                </div>
+                <div class="mb-2" id="vvSlideEdit_text2row">
+                    <label class="form-label" for="vvSlideEdit_text2">Secondary language</label>
+                    <textarea class="form-control" id="vvSlideEdit_text2" rows="5"></textarea>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Header color</label>
+                    <div id="vvSlideEdit_colors"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="vvSlideEdit_save">SAVE</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    id="vvSlideEdit_cancel">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE DECK PICKER (add a Slide Builder deck to the event) -->
+<div class="modal fade" id="vvDeckPick_main" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">ADD SLIDE DECK</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="form-control form-control-sm mb-2" id="vvDeckPick_search" placeholder="Search decks">
+                <div class="list-group" id="vvDeckPick_list"></div>
+                <div class="form-text">Decks are made in the SLIDE DESIGNER (top bar). The event keeps its own copy.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="vvDeckPick_builder"><i class="bi-easel"></i> OPEN SLIDE DESIGNER</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,260 @@
+<!--
+    SLIDE DESIGNER (shown to users as "Slide Designer"; files keep the slidebuilder name)
+    Loaded into the #sb_designerModal modal in index.html, opened from the top bar.
+    Build decks of slides from text boxes, images and shapes over an image/video
+    background. Logic in navigation/js/uilogic/slidebuilder.js, drawing in
+    presentation/sliderender.js (shared with the presentation window).
+    Sept 25, 2026
+-->
+
+<div class="sb_root" id="sb_rootID">
+
+    <!-- DECK BAR -->
+    <div class="sb_deckbar d-flex align-items-center gap-1 flex-wrap">
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-secondary" id="sb_libraryBtn" title="Open a slide deck from the library"><i class="bi-folder2-open"></i> LIBRARY</button>
+            <button class="btn btn-secondary" id="sb_newDeckBtn" title="New slide deck"><i class="bi-plus-lg"></i> NEW</button>
+        </div>
+        <input type="text" class="form-control form-control-sm sb_deckName" id="sb_deckNameID" placeholder="Deck name" disabled>
+        <span class="small text-muted" id="sb_saveStateID"></span>
+        <div class="ms-auto btn-group btn-group-sm">
+            <button class="btn btn-secondary" id="sb_presentBtn" title="Present the current slide" disabled><i class="bi-display"></i> PRESENT</button>
+            <button class="btn btn-primary" id="sb_addToEventBtn" title="Add this deck to an event" disabled><i class="bi-calendar-plus"></i> ADD TO EVENT</button>
+        </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="sb_toolbar d-flex align-items-center gap-1 flex-wrap" id="sb_toolbarID">
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary sb_tool" data-add="text" title="Add text box"><i class="bi-fonts"></i></button>
+            <button class="btn btn-outline-secondary sb_tool" data-add="image" title="Add image"><i class="bi-image"></i></button>
+            <button class="btn btn-outline-secondary sb_tool" data-add="rect" title="Add rectangle"><i class="bi-square"></i></button>
+            <button class="btn btn-outline-secondary sb_tool" data-add="ellipse" title="Add circle / ellipse"><i class="bi-circle"></i></button>
+            <button class="btn btn-outline-secondary sb_tool" data-add="line" title="Add line"><i class="bi-slash-lg"></i></button>
+            <button class="btn btn-outline-secondary sb_tool" data-add="arrow" title="Add arrow"><i class="bi-arrow-up-right"></i></button>
+        </div>
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary sb_act" data-act="forward" title="Bring forward"><i class="bi-front"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="backward" title="Send backward"><i class="bi-back"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="lock" title="Lock / unlock"><i class="bi-lock" id="sb_lockIcon"></i></button>
+        </div>
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary sb_act" data-act="copy" title="Copy (Ctrl+C)"><i class="bi-clipboard"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="paste" title="Paste (Ctrl+V)"><i class="bi-clipboard-plus"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="duplicate" title="Duplicate (Ctrl+D)"><i class="bi-files"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="delete" title="Delete (Del)"><i class="bi-trash"></i></button>
+        </div>
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary sb_act" data-act="undo" title="Undo (Ctrl+Z)"><i class="bi-arrow-counterclockwise"></i></button>
+            <button class="btn btn-outline-secondary sb_act" data-act="redo" title="Redo (Ctrl+Y)"><i class="bi-arrow-clockwise"></i></button>
+        </div>
+        <div class="form-check small ms-1 mb-0" title="Snap to the canvas and other objects (hold Alt to move freely)">
+            <input class="form-check-input" type="checkbox" id="sb_snapID" checked>
+            <label class="form-check-label" for="sb_snapID">Snap</label>
+        </div>
+    </div>
+
+    <!-- WORK AREA -->
+    <div class="sb_work d-flex" id="sb_workID">
+
+        <!-- Slide strip -->
+        <div class="sb_strip d-flex flex-column">
+            <div class="sb_stripList flex-grow-1" id="sb_stripID"></div>
+            <div class="btn-group btn-group-sm p-1">
+                <button class="btn btn-outline-secondary" id="sb_addSlideBtn" title="Add slide"><i class="bi-plus-lg"></i></button>
+                <button class="btn btn-outline-secondary" id="sb_dupSlideBtn" title="Duplicate slide"><i class="bi-files"></i></button>
+                <button class="btn btn-outline-secondary" id="sb_delSlideBtn" title="Delete slide"><i class="bi-trash"></i></button>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="sb_canvasWrap flex-grow-1" id="sb_canvasWrapID">
+            <div class="sb_empty text-muted" id="sb_emptyID">Open a deck from the LIBRARY or create a NEW one.</div>
+            <div class="sb_stage" id="sb_stageID"><div id="sb_layerID"></div></div>
+            <div class="sb_overlay" id="sb_overlayID"></div>
+        </div>
+
+        <!-- Properties -->
+        <div class="sb_props" id="sb_propsID">
+
+            <!-- TEXT FORMAT (text box selected / being edited) -->
+            <div class="sb_section" id="sb_textSection">
+                <div class="sb_sectionTitle">TEXT <span class="small text-muted" id="sb_textModeID"></span></div>
+                <select class="form-select form-select-sm mb-1" id="sb_fontFamily" title="Font"></select>
+                <div class="d-flex gap-1 mb-1">
+                    <input type="number" class="form-control form-control-sm" id="sb_fontSize" min="8" max="400" title="Font size (px on a 1920x1080 slide)">
+                    <input type="color" class="form-control form-control-sm form-control-color" id="sb_fontColor" title="Text color">
+                </div>
+                <div class="btn-group btn-group-sm mb-1 d-flex">
+                    <button class="btn btn-outline-secondary sb_fmt" data-cmd="bold" title="Bold"><i class="bi-type-bold"></i></button>
+                    <button class="btn btn-outline-secondary sb_fmt" data-cmd="italic" title="Italic"><i class="bi-type-italic"></i></button>
+                    <button class="btn btn-outline-secondary sb_fmt" data-cmd="underline" title="Underline"><i class="bi-type-underline"></i></button>
+                    <button class="btn btn-outline-secondary sb_fmt" data-cmd="insertUnorderedList" title="Bullets"><i class="bi-list-ul"></i></button>
+                    <button class="btn btn-outline-secondary sb_fmt" data-cmd="removeFormat" title="Clear formatting"><i class="bi-eraser"></i></button>
+                </div>
+                <div class="btn-group btn-group-sm mb-1 d-flex">
+                    <button class="btn btn-outline-secondary sb_align" data-align="left" title="Align left"><i class="bi-text-left"></i></button>
+                    <button class="btn btn-outline-secondary sb_align" data-align="center" title="Center"><i class="bi-text-center"></i></button>
+                    <button class="btn btn-outline-secondary sb_align" data-align="right" title="Align right"><i class="bi-text-right"></i></button>
+                    <button class="btn btn-outline-secondary sb_valign" data-valign="top" title="Top"><i class="bi-align-top"></i></button>
+                    <button class="btn btn-outline-secondary sb_valign" data-valign="middle" title="Middle"><i class="bi-align-middle"></i></button>
+                    <button class="btn btn-outline-secondary sb_valign" data-valign="bottom" title="Bottom"><i class="bi-align-bottom"></i></button>
+                </div>
+                <div class="sb_row"><label>Line height</label><input type="number" class="form-control form-control-sm" id="sb_lineHeight" min="0.6" max="4" step="0.1"></div>
+                <div class="sb_row"><label>Padding</label><input type="number" class="form-control form-control-sm" id="sb_padding" min="0" max="200"></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_autoFit"><label class="form-check-label" for="sb_autoFit">Shrink text to fit box</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_shadow"><label class="form-check-label" for="sb_shadow">Text shadow</label></div>
+                <div class="sb_row"><label>Outline</label><input type="number" class="form-control form-control-sm" id="sb_outlineW" min="0" max="20"><input type="color" class="form-control form-control-sm form-control-color" id="sb_outlineC"></div>
+                <div class="sb_row"><label>Box fill</label><input class="form-check-input mt-0" type="checkbox" id="sb_boxFillOn"><input type="color" class="form-control form-control-sm form-control-color" id="sb_boxFill"></div>
+                <div class="sb_row"><label>Fill opacity</label><input type="range" class="form-range" id="sb_boxFillOpacity" min="0" max="100"></div>
+                <div class="text-muted small">Double-click a text box to type. Select words to format just them.</div>
+            </div>
+
+            <!-- SHAPE (rect / ellipse / line / arrow) -->
+            <div class="sb_section" id="sb_shapeSection">
+                <div class="sb_sectionTitle">SHAPE</div>
+                <div class="sb_row" id="sb_fillRow"><label>Fill</label><input class="form-check-input mt-0" type="checkbox" id="sb_fillOn"><input type="color" class="form-control form-control-sm form-control-color" id="sb_fill"></div>
+                <div class="sb_row"><label>Line</label><input type="number" class="form-control form-control-sm" id="sb_strokeW" min="0" max="80"><input type="color" class="form-control form-control-sm form-control-color" id="sb_stroke"></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_dash"><label class="form-check-label" for="sb_dash">Dashed</label></div>
+                <div class="sb_row" id="sb_radiusRow"><label>Corners</label><input type="number" class="form-control form-control-sm" id="sb_radius" min="0" max="500"></div>
+                <div id="sb_arrowRow">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_headStart"><label class="form-check-label" for="sb_headStart">Arrow head at start</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_headEnd"><label class="form-check-label" for="sb_headEnd">Arrow head at end</label></div>
+                </div>
+            </div>
+
+            <!-- IMAGE -->
+            <div class="sb_section" id="sb_imageSection">
+                <div class="sb_sectionTitle">IMAGE</div>
+                <div class="sb_row"><label>Fit</label>
+                    <select class="form-select form-select-sm" id="sb_imgFit">
+                        <option value="contain">Fit</option>
+                        <option value="cover">Fill (crop)</option>
+                        <option value="fill">Stretch</option>
+                    </select>
+                </div>
+                <div class="sb_row"><label>Corners</label><input type="number" class="form-control form-control-sm" id="sb_imgRadius" min="0" max="500"></div>
+                <button class="btn btn-outline-secondary btn-sm w-100" id="sb_imgReplace"><i class="bi-arrow-repeat"></i> Replace image</button>
+            </div>
+
+            <!-- COMMON (any object) -->
+            <div class="sb_section" id="sb_objSection">
+                <div class="sb_sectionTitle">POSITION</div>
+                <div class="sb_grid4">
+                    <label>X</label><input type="number" class="form-control form-control-sm sb_geo" data-geo="x">
+                    <label>Y</label><input type="number" class="form-control form-control-sm sb_geo" data-geo="y">
+                    <label>W</label><input type="number" class="form-control form-control-sm sb_geo" data-geo="w">
+                    <label>H</label><input type="number" class="form-control form-control-sm sb_geo" data-geo="h">
+                </div>
+                <div class="sb_row mt-1"><label>Opacity</label><input type="range" class="form-range" id="sb_opacity" min="5" max="100"></div>
+                <div class="btn-group btn-group-sm d-flex mt-1">
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="left" title="Align to left edge"><i class="bi-align-start"></i></button>
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="hcenter" title="Center horizontally"><i class="bi-align-center"></i></button>
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="right" title="Align to right edge"><i class="bi-align-end"></i></button>
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="top" title="Align to top"><i class="bi-align-top"></i></button>
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="vcenter" title="Center vertically"><i class="bi-align-middle"></i></button>
+                    <button class="btn btn-outline-secondary sb_alignObj" data-a="bottom" title="Align to bottom"><i class="bi-align-bottom"></i></button>
+                </div>
+            </div>
+
+            <!-- SLIDE (nothing selected) -->
+            <div class="sb_section" id="sb_slideSection">
+                <div class="sb_sectionTitle">SLIDE</div>
+                <div class="sb_row"><label>Background</label>
+                    <select class="form-select form-select-sm" id="sb_bgType">
+                        <option value="deck">Deck default</option>
+                        <option value="none">Black</option>
+                        <option value="image">Image</option>
+                        <option value="video">Video</option>
+                    </select>
+                </div>
+                <div id="sb_bgMediaRow">
+                    <button class="btn btn-outline-secondary btn-sm w-100 mb-1" id="sb_bgPick"><i class="bi-folder2-open"></i> Choose file</button>
+                    <div class="sb_row"><label>Fit</label>
+                        <select class="form-select form-select-sm" id="sb_bgFit">
+                            <option value="cover">Fill</option>
+                            <option value="contain">Fit</option>
+                        </select>
+                    </div>
+                    <div id="sb_bgVideoRow">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_bgLoop"><label class="form-check-label" for="sb_bgLoop">Loop video</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="sb_bgMute"><label class="form-check-label" for="sb_bgMute">Mute video</label></div>
+                    </div>
+                    <div class="sb_row"><label>Shade</label><input type="color" class="form-control form-control-sm form-control-color" id="sb_bgOverlayC"><input type="range" class="form-range" id="sb_bgOverlayO" min="0" max="90"></div>
+                </div>
+                <div class="sb_row"><label>Transition</label>
+                    <select class="form-select form-select-sm" id="sb_transition">
+                        <option value="">Deck default</option>
+                        <option value="fade">Fade</option>
+                        <option value="cut">Cut</option>
+                    </select>
+                </div>
+                <div class="sb_row"><label>Notes</label></div>
+                <textarea class="form-control form-control-sm sb_input" id="sb_slideNotes" rows="2" placeholder="Presenter notes"></textarea>
+
+                <div class="sb_sectionTitle mt-2">DECK DEFAULTS</div>
+                <div class="sb_row"><label>Background</label>
+                    <select class="form-select form-select-sm" id="sb_deckBgType">
+                        <option value="none">Black</option>
+                        <option value="image">Image</option>
+                        <option value="video">Video</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline-secondary btn-sm w-100 mb-1" id="sb_deckBgPick"><i class="bi-folder2-open"></i> Choose file</button>
+                <div class="sb_row"><label>Transition</label>
+                    <select class="form-select form-select-sm" id="sb_deckTransition">
+                        <option value="fade">Fade</option>
+                        <option value="cut">Cut</option>
+                    </select>
+                </div>
+                <div class="sb_row"><label>Fade (ms)</label><input type="number" class="form-control form-control-sm" id="sb_deckFadeMs" min="100" max="3000" step="100"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- BUILD SLIDES FROM VERSES (Bible tab easel button - slidegen.js) -->
+<div class="modal fade" id="sgVerse_main" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">BUILD SLIDES - <span id="sgVerse_ref"></span></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sgVerse_from" class="small">Verses</label>
+                    <input type="number" class="form-control form-control-sm sb_input" id="sgVerse_from" min="1">
+                    <span class="small">to</span>
+                    <input type="number" class="form-control form-control-sm sb_input" id="sgVerse_to" min="1">
+                </div>
+                <div class="form-text">One slide per verse, designed from the verse theme. Refine it in the Slide Designer.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-sm" id="sgVerse_ok"><i class="bi-easel"></i> BUILD</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">CANCEL</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- LIBRARY DIALOG -->
+<div class="modal fade" id="sb_libraryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">SLIDE LIBRARY</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex gap-1 mb-2">
+                    <input type="text" class="form-control form-control-sm sb_input" id="sb_libSearch" placeholder="Search deck names and slide text">
+                    <button class="btn btn-secondary btn-sm text-nowrap" id="sb_libImport"><i class="bi-box-arrow-in-down"></i> IMPORT</button>
+                </div>
+                <div class="sb_libGrid" id="sb_libGridID"></div>
+            </div>
+        </div>
+    </div>
+</div>

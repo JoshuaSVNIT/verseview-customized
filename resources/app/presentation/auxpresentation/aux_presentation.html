@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+	VERSEVIEW - AUX Presentation
+	March 22, 2026
+
+	Copyright (c) 2026 VerseVIEW
+	
+	Disclaimer: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+	SOFTWARE.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presentation</title>
+
+  <link rel="stylesheet" href="../lib/bootstrap.min.css">
+  <link rel="stylesheet" href="../../fonts.css">
+  <link rel="stylesheet" href="./aux_presentation.css">
+
+  <script src="../lib/jquery-3.5.1.min.js"></script>
+  <script src="../lib/textFit.min.js"></script>
+  <script src="../lib/popper.min.js"></script>
+  <script src="../lib/bootstrap.min.js"></script>
+
+  <script src="./aux_presentationctrl.js"></script>
+  <script src="./aux_configure.js"></script>
+  <script src="./aux_theme.js"></script>
+</head>
+
+<body id="pwindow">
+  <section class="showcase">
+    <video id="presentVideoID" muted loop autoplay></video>
+    <div class="stillbackground">
+	</div>
+    <!-- <div class="overlay" id="overlayid"></div> -->
+
+    <div class="text">
+      <div class="container-fluid" id="mainContainer">
+        <div id="rowid" class="row align-items-center text-white">
+          <div class="col">
+            <div id="resultID_DIV">
+              <!-- <div id="resultIDRef" class="textStyle box0"></div> -->
+              <div id="resultID1"   class="textStyle box1"></div>
+              <div id="resultID2"   class="textStyle box2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="blackbackground"></div>
+
+  <script src="./aux_presentation.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,620 @@
+<!--
+    THEME DESIGNER  (right-side tab version)
+
+    Layout is preview-led: a fixed action bar across the top, then two columns -
+    the preview on the left and a properties panel on the right. The properties
+    panel shows the SELECTED ELEMENT's own settings first (background / content /
+    title), with theme-wide settings in collapsed sections underneath, so a
+    non-technical user is never looking at all 40+ controls at once.
+
+    The preview is a live iframe (content/themepreview.html) running the real
+    presentation renderer, with a transparent overlay carrying the drag handles.
+-->
+
+<style>
+    /* ── Shell ───────────────────────────────────────────────────────────── */
+    /* Fills the Theme Designer modal body (index.html #tb_designerModal), so
+       everything here works in percentages of that and scrolls internally. */
+    #themeBuilderTab {
+        height: 100%;
+    }
+    /* Wide: two independent full-height columns, only the properties panel
+       scrolls. Narrow: the columns stack, so the pair scrolls as one instead -
+       without this, two h-100 columns inside an overflow-hidden row would put
+       the properties panel entirely out of view. */
+    @media (min-width: 992px) {
+        .tb-columns            { overflow: hidden; }
+        .tb-columns > .tb-col  { height: 100%; }
+        #tb_propsPanel         { overflow-y: auto; border-left: 1px solid var(--bs-border-color); }
+    }
+    @media (max-width: 991.98px) {
+        .tb-columns            { overflow-y: auto; }
+        .tb-columns > .tb-col  { height: auto; }
+        #tb_canvasWrap         { min-height: 240px; }
+    }
+    /* Section headings in the properties panel - flatter than a full accordion
+       button so the panel does not read as five equal competing sections. */
+    #tb_propsPanel .tb-section-title {
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        opacity: .75;
+    }
+
+    /* ── Element selector ────────────────────────────────────────────────── */
+    .tb-element-panel { display: none; }
+    .tb-element-panel.tb-element-active { display: block; }
+
+    /* ── Background media picker thumbnails ──────────────────────────────── */
+    /* As many columns as fit the properties panel (it is wide in the modal) */
+    .tb-bg-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: .5rem;
+    }
+    .tb-bg-thumb {
+        cursor: pointer;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        display: block;
+        border: 2px solid transparent;
+        border-radius: 4px;
+    }
+    .tb-bg-thumb.tb-bg-selected {
+        border-color: #0d6efd;
+    }
+    #tb_bgImageGrid .col, #tb_bgVideoGrid .col { margin-bottom: .5rem; }
+
+    /* ── Live font preview under each content font select ────────────────── */
+    .tb-font-preview {
+        font-size: 1.25rem;
+        line-height: 1.3;
+        min-height: 2.2rem;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background-color: rgba(127,127,127,.08);
+    }
+
+    /* ── Preview surface ─────────────────────────────────────────────────── */
+    /* Centers the preview and gives it a frame, independent of whatever aspect
+       ratio is currently selected. */
+    #tb_canvasWrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: .75rem;
+        background-color: rgba(127,127,127,.06);
+        border: 1px solid var(--bs-border-color);
+        border-radius: 4px;
+        min-height: 0;          /* lets it shrink inside the flex column */
+        flex: 1 1 auto;
+    }
+    /* The preview is the real renderer in an iframe, with a transparent
+       editing overlay on top. The wrap carries the theme aspect ratio (set by
+       tb_applyCanvasSize) because the renderer stretches design space to fill
+       its viewport - a wrong aspect ratio would make the preview lie. */
+    #tb_previewWrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 100%;
+        background-color: #000;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    #tb_previewFrame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        pointer-events: none;   /* every mouse event belongs to the overlay */
+    }
+    #tb_previewOverlay {
+        position: absolute;
+        inset: 0;
+    }
+
+    /* Editing boxes, drawn over the live text */
+    .tb-ovl-box {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1.5px solid;
+        border-radius: 2px;
+    }
+    .tb-ovl-box.tb-ovl-selected {
+        border-width: 2.5px;
+        border-color: #ffffff !important;
+    }
+    /* Outline only - a fill would tint the live text underneath and
+       misrepresent the colours the theme actually produces. */
+    #tb_ovlContent { border-color: #7ea6f0; }
+    #tb_ovlTitle   { border-color: #f0a6c8; }
+    .tb-ovl-label {
+        position: absolute;
+        top: 1px;
+        left: 3px;
+        font-size: 9px;
+        line-height: 1.2;
+        color: #fff;
+        text-shadow: 0 0 3px #000;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    .tb-ovl-handle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        margin: -5px;
+        background-color: #fff;
+        border: 1px solid rgba(0,0,0,.45);
+        border-radius: 2px;
+        display: none;
+    }
+    .tb-ovl-selected > .tb-ovl-handle { display: block; }
+    .tb-h-TL { top: 0;    left: 0;    cursor: nwse-resize; }
+    .tb-h-TR { top: 0;    left: 100%; cursor: nesw-resize; }
+    .tb-h-BL { top: 100%; left: 0;    cursor: nesw-resize; }
+    .tb-h-BR { top: 100%; left: 100%; cursor: nwse-resize; }
+
+    /* Guide showing where Content 1 ends and Content 2 begins. The style and
+       colour must be declared here even though the widths start at 0:
+       tb_positionOverlay() sets only the width of the relevant edge, and a
+       width with no border-style renders nothing. */
+    #tb_ovlSplit {
+        position: absolute;
+        pointer-events: none;
+        display: none;
+        border-top:  0 dashed rgba(255, 255, 255, .8);
+        border-left: 0 dashed rgba(255, 255, 255, .8);
+    }
+</style>
+
+<div class="container-fluid d-flex flex-column" id="themeBuilderTab">
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         ACTION BAR - theme picker and the primary actions, always visible
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="flex-shrink-0 border-bottom pb-2 mb-2">
+
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-xl-5">
+                <label for="tb_presets" class="form-label fw-semibold mb-1">Theme</label>
+                <select id="tb_presets" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-12 col-xl-7">
+                <div class="d-flex flex-wrap align-items-center gap-1">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="themebuilder_new_button">
+                        <i class="bi bi-plus-lg"></i> New Theme
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" id="themebuilder_save_button">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-secondary btn-sm dropdown-toggle"
+                            id="tb_moreActions" data-bs-toggle="dropdown" aria-expanded="false">
+                            More Actions
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="tb_moreActions">
+                            <li>
+                                <button class="dropdown-item" type="button" id="themebuilder_reload_button">
+                                    <i class="bi bi-arrow-clockwise me-2"></i> Reload Theme
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" type="button" id="themebuilder_default_button">
+                                    <i class="bi bi-bounding-box-circles me-2"></i> Default Margins
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item" type="button" id="themebuilder_export_button">
+                                    <i class="bi bi-box-arrow-up me-2"></i> Export Themes
+                                </button>
+                            </li>
+                            <li>
+                                <button class="dropdown-item" type="button" id="themebuilder_import_button">
+                                    <i class="bi bi-box-arrow-in-down me-2"></i> Import Themes
+                                </button>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <button class="dropdown-item text-danger" type="button" id="themebuilder_delete_button">
+                                    <i class="bi bi-trash me-2"></i> Delete Theme
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Name and description -->
+        <div class="row g-2 mt-1" id="tb_newname">
+            <div class="col-12 col-md-6">
+                <input type="text" class="form-control form-control-sm" id="tb_name"
+                    placeholder="Theme name" aria-label="Theme name">
+            </div>
+            <div class="col-12 col-md-6">
+                <input type="text" class="form-control form-control-sm" id="tb_description"
+                    placeholder="Description" aria-label="Theme description">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TWO COLUMNS - preview left, properties right
+         ═══════════════════════════════════════════════════════════════════ -->
+    <!-- gx-3 (not g-3): a vertical gutter would add a negative row margin and
+         push both columns 16px past the row's own height. -->
+    <div class="row gx-3 flex-grow-1 tb-columns">
+
+        <!-- ───────────────────── LEFT: PREVIEW ───────────────────── -->
+        <div class="col-12 col-lg-7 tb-col d-flex flex-column" id="tb_previewCol">
+
+            <div id="tb_canvasWrap">
+                <div id="tb_previewWrap">
+                    <iframe id="tb_previewFrame" src="./content/themepreview.html"
+                        title="Live theme preview" scrolling="no" tabindex="-1"></iframe>
+                    <div id="tb_previewOverlay">
+                        <div class="tb-ovl-box" id="tb_ovlContent">
+                            <span class="tb-ovl-label">CONTENT</span>
+                            <div class="tb-ovl-handle tb-h-TL" data-tb-corner="TL"></div>
+                            <div class="tb-ovl-handle tb-h-TR" data-tb-corner="TR"></div>
+                            <div class="tb-ovl-handle tb-h-BL" data-tb-corner="BL"></div>
+                            <div class="tb-ovl-handle tb-h-BR" data-tb-corner="BR"></div>
+                        </div>
+                        <div id="tb_ovlSplit"></div>
+                        <div class="tb-ovl-box" id="tb_ovlTitle">
+                            <span class="tb-ovl-label">TITLE</span>
+                            <div class="tb-ovl-handle tb-h-TL" data-tb-corner="TL"></div>
+                            <div class="tb-ovl-handle tb-h-TR" data-tb-corner="TR"></div>
+                            <div class="tb-ovl-handle tb-h-BL" data-tb-corner="BL"></div>
+                            <div class="tb-ovl-handle tb-h-BR" data-tb-corner="BR"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-shrink-0 pt-2">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <div class="small text-muted flex-grow-1">
+                        Drag a box to move it, drag a corner to resize it.
+                    </div>
+                    <label for="tb_sampleText" class="form-label small text-muted mb-0">Sample</label>
+                    <select id="tb_sampleText" class="form-select form-select-sm" style="width:auto;">
+                        <option value="verse" selected>Verse</option>
+                        <option value="lyrics">Lyrics</option>
+                    </select>
+                </div>
+
+                <!-- Element selector: drives which properties show on the right -->
+                <div class="btn-group btn-group-sm w-100" role="group" aria-label="Select element to edit">
+                    <button type="button" class="btn btn-outline-secondary" id="tb_elemBtn_background" data-tb-element="background">
+                        <i class="bi bi-image"></i> Background
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary active" id="tb_elemBtn_content" data-tb-element="content">
+                        <i class="bi bi-body-text"></i> Content
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="tb_elemBtn_title" data-tb-element="title">
+                        Title / Reference
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ───────────────────── RIGHT: PROPERTIES ───────────────────── -->
+        <div class="col-12 col-lg-5 tb-col" id="tb_propsPanel">
+
+            <!-- ══════════ ELEMENT PROPERTIES ══════════ -->
+            <div class="tb-section-title mb-2" id="tb_elementHeading">Background</div>
+
+            <!-- ─── Element: BACKGROUND ─── -->
+            <div class="tb-element-panel" id="tb_panelBackground">
+
+                <div class="mb-2">
+                    <label for="tb_bgType" class="form-label">Background Source</label>
+                    <select id="tb_bgType" class="form-select form-select-sm">
+                        <option value="none">Use Media tab background</option>
+                        <option value="image">Image</option>
+                        <option value="video">Video</option>
+                        <option value="camera">USB Camera Feed</option>
+                    </select>
+                    <div class="small text-muted mt-1" id="tb_bgMediaHint">Uses the background selected in the MEDIA tab.</div>
+                </div>
+
+                <!-- Add a file from the computer (also: drop an image / video anywhere on the Theme Designer).
+                     It is copied into the media library, like the MEDIA tab's Add Media, and selected. -->
+                <div class="mb-2 d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" id="tb_bgBrowse" title="Pick an image (JPG, PNG) or video (MP4) from the computer">
+                        <i class="bi-folder2-open"></i> Browse...
+                    </button>
+                    <span class="small text-muted">or drop an image / video here</span>
+                </div>
+
+                <!-- IMAGE picker -->
+                <div class="mb-2 tb-bg-panel" id="tb_bgImagePanel" style="display:none;">
+                    <label class="form-label">Select Image</label>
+                    <div class="tb-bg-grid" id="tb_bgImageGrid"></div>
+                </div>
+
+                <!-- VIDEO picker -->
+                <div class="mb-2 tb-bg-panel" id="tb_bgVideoPanel" style="display:none;">
+                    <label class="form-label">Select Video</label>
+                    <div class="tb-bg-grid" id="tb_bgVideoGrid"></div>
+                </div>
+
+                <!-- CAMERA picker -->
+                <div class="mb-2 tb-bg-panel" id="tb_bgCameraPanel" style="display:none;">
+                    <label for="tb_bgCameraDevice" class="form-label">Capture Device</label>
+                    <div class="input-group input-group-sm">
+                        <select class="form-select form-select-sm" id="tb_bgCameraDevice">
+                            <option value="">Click refresh to detect devices</option>
+                        </select>
+                        <button class="btn btn-secondary" type="button" id="tb_bgCameraRefresh"
+                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Detect / refresh capture devices">
+                            <i class="bi-arrow-clockwise"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OVERLAY (image / video only) -->
+                <div class="mb-2 tb-bg-panel" id="tb_overlayPanel" style="display:none;">
+                    <label class="form-label">Overlay Color</label>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="tb_overlayEnable">
+                            <label class="form-check-label" for="tb_overlayEnable">Enable Overlay</label>
+                        </div>
+                        <input type="color" class="form-control form-control-sm form-control-color" id="tb_overlayColorInput" value="#000000" title="Overlay color">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ─── Element: CONTENT (1 & 2) ─── -->
+            <div class="tb-element-panel tb-element-active" id="tb_panelContent">
+
+                <!-- Orientation -->
+                <div class="mb-2">
+                    <label class="form-label">Content Orientation</label><br>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Content orientation">
+                        <input class="btn-check" type="radio" name="Orientation" id="tb_orientHorizontal" value="Horizontal" checked>
+                        <label class="btn btn-outline-secondary" for="tb_orientHorizontal" title="Stacked - primary above secondary"><i class="bi-distribute-vertical"></i> Stacked</label>
+                        <input class="btn-check" type="radio" name="Orientation" id="tb_orientVertical" value="Vertical">
+                        <label class="btn btn-outline-secondary" for="tb_orientVertical" title="Side by side - primary left, secondary right"><i class="bi-layout-split"></i> Side by side</label>
+                    </div>
+                </div>
+
+                <!-- Which translations show -->
+                <div class="mb-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tb_showOnlyPrimary">
+                        <label class="form-check-label" for="tb_showOnlyPrimary">Show only Primary Translation</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="tb_swapTranslations" checked>
+                        <label class="form-check-label" for="tb_swapTranslations">Swap Primary and Secondary</label>
+                    </div>
+                </div>
+
+                <!-- Primary / Secondary split -->
+                <div class="mb-3" id="tb_row_contentSplit">
+                    <label for="tb_contentSplit" class="form-label">Primary / Secondary Split</label>
+                    <input type="range" class="form-range" value="50" min="10" max="90" step="1" id="tb_contentSplit">
+                    <output id="tb_contentSplit_val">Primary 50% / Secondary 50%</output>
+                    <span id="tb_contentSplit_snap" class="small text-muted ms-2" style="display:none;">snapped to center</span>
+                </div>
+
+                <!-- Per-content colour and font -->
+                <div class="border-top pt-2">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Content 1</label>
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_c1ColorOverride">
+                                <label class="form-check-label" for="tb_c1ColorOverride">Custom color</label>
+                            </div>
+                            <input type="color" class="form-control form-control-sm form-control-color" id="tb_c1ColorInput" value="#ffffff" title="Content 1 color">
+                        </div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" id="tb_c1FontOverride">
+                            <label class="form-check-label" for="tb_c1FontOverride">Custom font</label>
+                        </div>
+                        <select class="form-select form-select-sm" id="tb_c1Font"></select>
+                        <div class="tb-font-preview border rounded px-2 py-1 mt-1" id="tb_c1FontPreview">Content 1 &mdash; Sample Text 123</div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold">Content 2</label>
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_c2ColorOverride">
+                                <label class="form-check-label" for="tb_c2ColorOverride">Custom color</label>
+                            </div>
+                            <input type="color" class="form-control form-control-sm form-control-color" id="tb_c2ColorInput" value="#ffffff" title="Content 2 color">
+                        </div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" id="tb_c2FontOverride">
+                            <label class="form-check-label" for="tb_c2FontOverride">Custom font</label>
+                        </div>
+                        <select class="form-select form-select-sm" id="tb_c2Font"></select>
+                        <div class="tb-font-preview border rounded px-2 py-1 mt-1" id="tb_c2FontPreview">Content 2 &mdash; Sample Text 123</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ─── Element: TITLE / REFERENCE ─── -->
+            <div class="tb-element-panel" id="tb_panelTitle">
+                <div class="small text-muted mb-2">
+                    The title box shows the verse reference or song title.
+                    Drag it on the preview to reposition it.
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="tb_enableHeaderBox" checked>
+                    <label class="form-check-label" for="tb_enableHeaderBox">Enable Header Box</label>
+                </div>
+            </div>
+
+            <!-- ══════════ THEME-WIDE SECTIONS ══════════ -->
+            <div class="accordion mt-3" id="tb_accordion">
+
+                <!-- ═══════════ TEXT STYLES ═══════════ -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed text-bg-secondary py-2" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#tb_panelText" aria-expanded="false">
+                            <i class="bi bi-fonts me-2"></i> Text Styles
+                        </button>
+                    </h2>
+                    <div id="tb_panelText" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+
+                            <div class="small text-muted mb-2">These apply to all text in the theme.</div>
+
+                            <div class="mb-2">
+                                <label for="tb_maxFontSize" class="form-label">Maximum Font Size</label>
+                                <input type="range" class="form-range" value="80" min="8" max="700" step="1" id="tb_maxFontSize">
+                                <output id="tb_maxFontSize_val">80</output>
+                            </div>
+                            <div class="mb-2">
+                                <label for="tb_linespace" class="form-label">Line Space</label>
+                                <input type="range" class="form-range" value="1" min="0.5" max="2" step="0.1" id="tb_linespace">
+                                <output id="tb_linespace_val">1</output>
+                            </div>
+
+                            <!-- JUSTIFICATION -->
+                            <div class="border-top pt-2 mb-2">
+                                <label class="form-label">Justification</label><br>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Justification">
+                                    <input class="btn-check" type="radio" name="theme_justification_radio" id="theme_justificationLeft" value="0">
+                                    <label class="btn btn-outline-secondary" for="theme_justificationLeft" title="Left"><i class="bi-text-left"></i></label>
+                                    <input class="btn-check" type="radio" name="theme_justification_radio" id="theme_justificationCenter" value="1">
+                                    <label class="btn btn-outline-secondary" for="theme_justificationCenter" title="Center"><i class="bi-text-center"></i></label>
+                                    <input class="btn-check" type="radio" name="theme_justification_radio" id="theme_justificationRight" value="2">
+                                    <label class="btn btn-outline-secondary" for="theme_justificationRight" title="Right"><i class="bi-text-right"></i></label>
+                                </div>
+                            </div>
+
+                            <!-- FORMATTING OPTIONS - icon toggles (the checkboxes are still there, styled as buttons) -->
+                            <div class="border-top pt-2">
+                                <label class="form-label">Formatting</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Text style">
+                                        <input class="btn-check" type="checkbox" id="tb_enableBold">
+                                        <label class="btn btn-outline-secondary" for="tb_enableBold" title="Bold"><i class="bi-type-bold"></i></label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableItalic">
+                                        <label class="btn btn-outline-secondary" for="tb_enableItalic" title="Italic"><i class="bi-type-italic"></i></label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableUppercase">
+                                        <label class="btn btn-outline-secondary tb-glyph" for="tb_enableUppercase" title="Uppercase">AA</label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableLineCaps">
+                                        <label class="btn btn-outline-secondary tb-glyph" for="tb_enableLineCaps" title="Capitalize the first letter of each line">Aa</label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableOutline" checked>
+                                        <label class="btn btn-outline-secondary tb-glyph tb-glyph-outline" for="tb_enableOutline" title="Outline">T</label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableShadow" checked>
+                                        <label class="btn btn-outline-secondary tb-glyph tb-glyph-shadow" for="tb_enableShadow" title="Shadow">T</label>
+                                    </div>
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Text box">
+                                        <input class="btn-check" type="checkbox" id="tb_enableBorder">
+                                        <label class="btn btn-outline-secondary" for="tb_enableBorder" title="Border around the text"><i class="bi-border-outer"></i></label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableBox">
+                                        <label class="btn btn-outline-secondary" for="tb_enableBox" title="Dark box behind the text"><i class="bi-square-fill"></i></label>
+                                        <input class="btn-check" type="checkbox" id="tb_enableLineWrap">
+                                        <label class="btn btn-outline-secondary" for="tb_enableLineWrap" title="Line wrap (lyrics)"><i class="bi-arrow-return-left"></i></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════ PRESENTATION OPTIONS ═══════════ -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed text-bg-secondary py-2" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#tb_panelPresentation" aria-expanded="false">
+                            <i class="bi bi-display me-2"></i> Presentation Options
+                        </button>
+                    </h2>
+                    <div id="tb_panelPresentation" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_enableTransition" checked>
+                                <label class="form-check-label" for="tb_enableTransition">Enable Transition</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_presentationOnTop" checked>
+                                <label class="form-check-label" for="tb_presentationOnTop">Keep Presentation Window on Top</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_showDate" checked>
+                                <label class="form-check-label" for="tb_showDate">Show Date and Time</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="tb_showVVLogo" checked>
+                                <label class="form-check-label" for="tb_showVVLogo">Show VerseVIEW Logo</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="tb_showCustomLogo">
+                                <label class="form-check-label" for="tb_showCustomLogo">Show Custom Logo</label>
+                            </div>
+                            <div id="tb_customLogoLines" style="display:none;">
+                                <input class="form-control form-control-sm mb-1" type="text" placeholder="VerseVIEW" id="tb_logoLine1">
+                                <input class="form-control form-control-sm" type="text" placeholder="www.verseview.com" id="tb_logoLine2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════ ADVANCED ═══════════ -->
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed text-bg-secondary py-2" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#tb_panelAdvanced" aria-expanded="false">
+                            <i class="bi bi-sliders me-2"></i> Advanced
+                        </button>
+                    </h2>
+                    <div id="tb_panelAdvanced" class="accordion-collapse collapse">
+                        <div class="accordion-body">
+
+                            <div class="mb-3">
+                                <label for="tb_resolution" class="form-label">Aspect Ratio / Resolution</label>
+                                <select id="tb_resolution" class="form-select form-select-sm"></select>
+                                <div class="small text-muted mt-1">
+                                    Shapes the preview to match a display connected to this computer.
+                                </div>
+                            </div>
+
+                            <div class="border-top pt-2">
+                                <label for="tb_secondaryContent" class="form-label">Stage Screen &mdash; Secondary Box</label>
+                                <select id="tb_secondaryContent" class="form-select form-select-sm">
+                                    <option value="translation">Second translation</option>
+                                    <option value="nextslide">Next slide preview</option>
+                                </select>
+                                <div class="small text-muted mt-1">
+                                    Only applies when this theme is selected for the stage screen.
+                                    The main screen always shows the second translation.
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="py-3"></div>
+
+        </div>
+
+    </div>
+
+</div>

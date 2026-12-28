@@ -1,0 +1,415 @@
+<!-- Bootstrap 5.3 Form -->
+<!-- Converted from Semantic UI used in VV7 -->
+
+<div class="modal fade" id="p7" tabindex="-1" aria-labelledby="p7Label" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="p7Label">Chords</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="container-fluid">
+          <!-- **** NAME / AUTHOR **** -->
+          <div class="row g-3">
+            <div class="col-md-7">
+              <div class="row mb-2 align-items-center">
+                <label for="ch_name" class="col-sm-2 col-form-label">Title</label>
+                <div class="col-sm-7">
+                  <input type="text" class="form-control form-control-sm" id="ch_name" placeholder="Song Title"
+                    disabled>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-5">
+              <div class="row mb-2 align-items-center">
+                <label for="ch_author" class="col-sm-5 col-form-label">Chords Author</label>
+                <div class="col-sm-7">
+                  <input type="text" class="form-control form-control-sm" id="ch_author" placeholder="Author"
+                    disabled>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- **** VERSION SELECTOR (shown only when song has multiple chord versions) **** -->
+          <div class="row g-2 mt-1 align-items-center" id="ch_version_selector" style="display:none">
+            <div class="col-auto">
+              <label class="col-form-label col-form-label-sm fw-semibold">Version:</label>
+            </div>
+            <div class="col-md-4">
+              <select class="form-select form-select-sm" id="ch_version_select"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="container mainrow mb-4">
+          <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-md-6">
+              <!-- Lyrics | Chart view toggle (chordchartview.js) — shown when the song has chords -->
+              <div id="ch_viewtoggle" class="mb-2" style="display:none">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" id="ch_view_lyrics">Lyrics</button>
+                    <button type="button" class="btn btn-outline-secondary" id="ch_view_chart">Chart</button>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-primary" id="ch_chart_edit" style="display:none"
+                    title="Edit the chord chart in its own window"><i class="bi bi-pencil-square"></i> Edit chart</button>
+                </div>
+              </div>
+
+              <div id="chordsId" class="border rounded p-3">
+                This song does not have any chords in the database.
+              </div>
+
+              <div id="ch_chartview" class="border rounded p-3" style="display:none"></div>
+
+              <!-- Copy-lyrics buttons — visible in edit / new mode only -->
+              <div id="ch_copy_buttons" style="display:none" class="d-flex gap-2 mt-2 mb-1 align-items-center">
+                <small class="text-muted">Copy lyrics:</small>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="ch_copy_lyrics1">Primary</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="ch_copy_lyrics2">Secondary</button>
+              </div>
+
+              <textarea class="form-control form-control-sm mt-2"
+                id="ch_chordstext" rows="12"
+                style="display:none; font-family:monospace; white-space:pre;"
+                placeholder="Enter chords using [Chord] notation inline with lyrics.&#10;&#10;Example:&#10;[G]Amazing [D]grace how [Em]sweet the [C]sound&#10;[G]That saved a [D]wretch like [G]me&#10;&#10;Use blank lines to separate sections."></textarea>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-md-6">
+
+              <!-- **** TABS (Bootstrap 5 Nav Tabs) **** -->
+              <ul class="nav nav-tabs" id="chordTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="versions-tab" data-bs-toggle="tab" data-bs-target="#versions"
+                    type="button" role="tab">
+                    Details
+                  </button>
+                </li>
+
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="piano-tab" data-bs-toggle="tab" data-bs-target="#piano" type="button"
+                    role="tab">
+                    Piano
+                  </button>
+                </li>
+
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="guitar-tab" data-bs-toggle="tab" data-bs-target="#guitar" type="button"
+                    role="tab">
+                    Guitar
+                  </button>
+                </li>
+              </ul>
+
+              <!-- **** TAB CONTENT **** -->
+              <div class="tab-content border border-top-0 p-3 rounded-bottom" id="chordTabsContent">
+
+                <!-- Details Tab -->
+                <div class="tab-pane fade show active" id="versions" role="tabpanel">
+
+                  <!-- Nashville Number System — hidden while in edit / new mode -->
+                  <div class="row g-3 mb-2" id="ch_nns_row">
+                    <div class="col-md-8">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="nashvilleNumberSystem">
+                        <label class="form-check-label" for="nashvilleNumberSystem">
+                          Nashville Number System
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Major / Minor toggle (edit / new mode only) -->
+                  <div class="row g-2 mb-2" id="ch_majorminor_row" style="display:none">
+                    <div class="col-auto d-flex align-items-center">
+                      <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="ch_majorminor">
+                        <label class="form-check-label" for="ch_majorminor" id="ch_majorminor_label">Minor key</label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Key -->
+                  <div class="row g-2 mb-3">
+                    <div class="col-md-8">
+                      <select class="form-select form-select-sm" id="ch_key"></select>
+                    </div>
+                    <div class="col-auto">
+                      <button type="button" class="btn btn-sm btn-outline-secondary" id="ch_pitchref"
+                        title="Play the key (starting pitch)">
+                        <i class="bi bi-music-note-beamed"></i> Key
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Preferred Key -->
+                  <div class="row g-3 mb-3">
+                    <div class="col-12">
+                      <label for="ch_preferredkey" class="form-label">Preferred Key</label>
+                      <input type="text" class="form-control form-control-sm" id="ch_preferredkey" disabled>
+                    </div>
+                  </div>
+
+                  <!-- Time Signature + Tempo -->
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                      <label for="ch_signature" class="form-label">Time Signature</label>
+                      <input type="text" class="form-control form-control-sm" id="ch_signature" disabled>
+                    </div>
+
+                    <div class="col-md-5">
+                      <label for="ch_tempo" class="form-label">Tempo (BPM)</label>
+                      <!-- Tap is visible in edit mode only -->
+                      <div class="d-flex gap-1">
+                        <input type="text" class="form-control form-control-sm" id="ch_tempo" disabled>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="ch_taptempo"
+                          title="Tap in time to set the tempo" style="display:none">Tap</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Metronome / Count-in / Sound settings -->
+                  <div class="row g-2 mb-3 align-items-center">
+                    <div class="col-auto">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" id="ch_metronome"
+                          title="Start / stop metronome" disabled>
+                          <i class="bi bi-play-fill"></i> Metronome
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="ch_countin"
+                          title="Play one bar, then stop" disabled>Count-in</button>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="ch_soundsettings"
+                        title="Chord sound settings">
+                        <i class="bi bi-sliders"></i>
+                      </button>
+                    </div>
+                    <div class="col">
+                      <div id="ch_beats" class="ch-beats"></div>
+                    </div>
+                  </div>
+
+                  <!-- Rhythm -->
+                  <div class="row g-3 mb-3">
+                    <div class="col-12">
+                      <label for="ch_rhythm" class="form-label">Rhythm Suggestions</label>
+                      <input type="text" class="form-control form-control-sm" id="ch_rhythm" disabled>
+                    </div>
+                  </div>
+
+                  <!-- Notes -->
+                  <div class="row g-3 mb-3">
+                    <div class="col-12">
+                      <label for="ch_notes" class="form-label">Notes</label>
+                      <textarea class="form-control form-control-sm" id="ch_notes" rows="1" disabled></textarea>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Piano Tab -->
+                <div class="tab-pane fade" id="piano" role="tabpanel">
+                  <div id="ch_piano">Piano</div>
+                </div>
+
+                <!-- Guitar Tab -->
+                <div class="tab-pane fade" id="guitar" role="tabpanel">
+                  <div id="ch_guitar">Guitar</div>
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div id="ch_disclaimer" class="text-muted small mt-3"></div>
+        </div>
+      </div>
+
+      <input type="hidden" id="ch_record_id" value="">
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary" id="ch_new"        style="display:none">NEW</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="ch_edit"       style="display:none">EDIT</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="ch_delete"     style="display:none">DELETE</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="ch_addversion" style="display:none">ADD VERSION</button>
+        <button type="button" class="btn btn-sm btn-primary"   id="ch_save"       style="display:none">SAVE</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="ch_cancel"     style="display:none">CANCEL</button>
+        <button type="button" class="btn btn-sm btn-outline-primary ms-auto" id="ch_pdf" title="Export this song to a PDF for printing"><i class="bi bi-file-earmark-pdf"></i> EXPORT PDF</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">CLOSE</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- **** CHORD CHART EDITOR (opened from #ch_chart_edit, logic in chordcharteditor.js) **** -->
+<div class="modal fade" id="ch_chartEditModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ch_chartEditLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header py-2">
+        <h5 class="modal-title" id="ch_chartEditLabel">Chord Chart Editor</h5>
+        <button type="button" class="btn-close" id="ce_close_x" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+          <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-secondary active" id="ce_tab_grid">Grid</button>
+            <button type="button" class="btn btn-outline-secondary" id="ce_tab_text">Text</button>
+          </div>
+          <span class="small text-muted" id="ce_status"></span>
+          <span class="small text-muted ms-auto" id="ce_keynote"></span>
+        </div>
+
+        <div id="ce_grid"></div>
+
+        <div id="ce_textwrap" style="display:none">
+          <textarea class="form-control form-control-sm" id="ce_text" rows="16" spellcheck="false"
+            style="font-family:monospace; white-space:pre;"></textarea>
+          <div class="text-muted small mt-2">
+            <code># Section name</code> starts a section &nbsp;·&nbsp; <code>|</code> separates bars &nbsp;·&nbsp;
+            <code>F G</code> = two chords in one bar &nbsp;·&nbsp; <code>%</code> = repeat the previous bar.
+            One line is one row.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="ce_regen"
+          title="Replace the chart with a new draft made from the lyrics chords">Regenerate from lyrics</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="ce_revert"
+          title="Discard changes made in this window">Revert</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="ce_delete"
+          title="Remove the saved chart; the draft from the lyrics chords is shown again">Delete chart</button>
+        <button type="button" class="btn btn-sm btn-primary ms-auto" id="ce_save">SAVE</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="ce_cancel">CANCEL</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- **** CHORD SOUND SETTINGS (opened from #ch_soundsettings, logic in chordaudio.js) **** -->
+<div class="modal fade" id="ch_soundModal" tabindex="-1" aria-labelledby="ch_soundModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="ch_soundModalLabel">Chord Sound Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="row mb-2 align-items-center">
+          <label for="ch_sound_instrument" class="col-6 col-form-label col-form-label-sm">Instrument</label>
+          <div class="col-6">
+            <select class="form-select form-select-sm" id="ch_sound_instrument">
+              <option value="piano">Piano</option>
+              <option value="pad">Warm pad</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row mb-3 align-items-center ps-4">
+          <label for="ch_sound_padattack" class="col-6 col-form-label col-form-label-sm">Pad fade-in</label>
+          <div class="col-6">
+            <select class="form-select form-select-sm" id="ch_sound_padattack">
+              <option value="0.35">Soft</option>
+              <option value="0.7">Slow</option>
+              <option value="1.4">Very slow</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row mb-3 align-items-center">
+          <label for="ch_sound_octave" class="col-6 col-form-label col-form-label-sm">Chord octave</label>
+          <div class="col-6">
+            <select class="form-select form-select-sm" id="ch_sound_octave">
+              <option value="2">Low (C2)</option>
+              <option value="3">Middle-low (C3)</option>
+              <option value="4">Middle (C4)</option>
+              <option value="5">High (C5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ch_sound_bass">
+          <label class="form-check-label" for="ch_sound_bass">Play the bass root note with the chord</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ch_sound_smooth">
+          <label class="form-check-label" for="ch_sound_smooth">Smooth inversions (follow the previous chord)</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ch_sound_playalong">
+          <label class="form-check-label" for="ch_sound_playalong">Play along: repeat the chord every measure while the metronome runs</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ch_sound_sustain">
+          <label class="form-check-label" for="ch_sound_sustain">Sustain chords for the whole measure</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ch_sound_arpeggio">
+          <label class="form-check-label" for="ch_sound_arpeggio">Arpeggiate (bass note held for the measure)</label>
+        </div>
+
+        <div class="row mb-3 align-items-center ps-4">
+          <label for="ch_sound_arprate" class="col-6 col-form-label col-form-label-sm">Arpeggio speed</label>
+          <div class="col-6">
+            <select class="form-select form-select-sm" id="ch_sound_arprate">
+              <option value="1">Every beat</option>
+              <option value="0.5">Every half beat</option>
+              <option value="0.25">Every quarter beat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row mb-2 align-items-center">
+          <label for="ch_sound_rhythm" class="col-6 col-form-label col-form-label-sm">Block chord rhythm</label>
+          <div class="col-6">
+            <select class="form-select form-select-sm" id="ch_sound_rhythm">
+              <option value="measure">Once per measure</option>
+              <option value="half">Every half note (2 beats)</option>
+              <option value="beat">Every beat</option>
+              <option value="halfbeat">Every half beat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="text-muted small">
+          Timing follows the song's Tempo and Time Signature (90 BPM when blank).
+          Clicked chords start on the next quarter beat.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="ch_sound_reset">Reset</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="ch_sound_test">
+          <i class="bi bi-play-fill"></i> Test
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary ms-auto" data-bs-dismiss="modal">CLOSE</button>
+      </div>
+
+    </div>
+  </div>
+</div>

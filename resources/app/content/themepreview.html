@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+    THEME DESIGNER LIVE PREVIEW
+
+    This is presentation/presentation1.html with ONE change of substance: the
+    real presentation window's ipc bridge (window.presentationAPI, injected by
+    presentation/preload.js) does not exist here, so it is stubbed out below
+    before presentation.js loads.
+
+    Everything that draws a slide is the REAL renderer, loaded unmodified:
+        configure_c.js  - the style/geometry globals theme_c.js reads
+        theme_c.js      - processLower3rdResponse(), the actual layout engine
+        presentation.js - presentationInit(), the background/margin/style setup
+
+    That is deliberate. The repo already carries several copies of this renderer
+    (presentation/theme_c.js, the orphaned auxpresentation/aux_theme.js and
+    stageview/render/stagetheme.js); a preview with its own copy would drift
+    from what the projector actually shows, which is the one thing a theme
+    preview must never do.
+
+    The renderer sizes itself from $(window).width()/.height() and its CSS uses
+    position:fixed / 100vh, so it has to own a top-level viewport - hence this
+    page is loaded in an iframe rather than rendered into a div.
+-->
+<html>
+
+<head>
+    <title>Theme Preview</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="../presentation/lib/bootstrap.min.css">
+    <link rel="stylesheet" href="../fonts.css">
+    <link rel="stylesheet" href="../presentation/presentation1.css">
+
+    <style>
+        /* The preview is never interactive - the drag overlay lives in the
+           parent document and must receive every mouse event. */
+        html, body { overflow: hidden; cursor: default; }
+        body * { user-select: none; }
+    </style>
+
+    <script src="../presentation/lib/jquery-3.5.1.min.js"></script>
+    <script src="../presentation/lib/textFit.min.js"></script>
+
+    <script>
+        /*
+            ipc stub. presentation.js and presentationctrl.js register four
+            callbacks and send control messages through window.presentationAPI.
+            In the preview none of that should happen, so every entry point is a
+            no-op: the registrations are simply never invoked, which is what
+            keeps presentation.js's slide/media/control paths dormant while
+            still giving us presentationInit().
+        */
+        window.presentationAPI = {
+            handleVerse:              function(){},
+            passPresentationData:     function(){},
+            passPresentationControl:  function(){},
+            passPresentationSetup:    function(){},
+            presentationControl:      function(){}
+        };
+    </script>
+
+    <script src="../presentation/configure_c.js"></script>
+    <script src="../presentation/theme_c.js"></script>
+</head>
+
+<body class="theme1" id="pwindow">
+    <section class="showcase">
+        <video id="presentVideoID" muted loop autoplay></video>
+        <div class="stillbackground"></div>
+        <div class="overlay" id="ovelayid"></div>
+        <div class="text">
+
+            <div class="container-fluid containerWidth" id="mainContainer" style="margin: 0;position: absolute;">
+
+                <div id="rowid" class="row align-items-end  text-white  m">
+                    <!-- SECTION FOR THE TEXT -->
+                    <div class="col">
+                        <div id="resultID_DIV" class="align-self-center">
+                            <div id="resultIDRef" class="textStyle  box0 "></div>
+                            <div id="resultID1" class="textStyle  box1 "></div>
+                            <div id="resultID2" class="textStyle  box2 "></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="footerrowid" class="row align-items-end  text-white  m">
+                    <!-- SECTION FOR THE FOOTER -->
+                    <div class="col">
+                        <div id="footerID_DIV" class="align-self-center">
+                            <div id="dateid" class="footerStyle  datetextStyle "></div>
+                            <div id="copyrightid" class="footerStyle "></div>
+                            <div id="logoid" class="footerStyle  logotextStyle "></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <div class="blackbackground"></div>
+
+    <script src="../presentation/presentation.js"></script>
+    <script src="./themepreview.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,264 @@
+<div class="container-fluid overflow-auto">
+    <div class="row py-2">
+        <div class="col">
+            <p class="h6">Screen Setup</p>
+        </div>
+    </div>
+
+    <div class="row py-2">
+        <div class="col-4">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="screen_enableMainPresentation"><label class="form-check-label" for="screen_enableMainPresentation">Enable Main Presentation</label></div>
+
+            <p class="h6">Main Presentation Screen</p>
+            <select class="form-select" aria-label="Select main screen" id="screen_mainScreenSelection">
+                <option value="1" selected>Screen 1 1920x1080</option>
+                <option value="2">Screen 2 1920x1080</option>
+            </select>
+        </div>
+        <div class="col-4" id="screen_enableStageviewScreen">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="screen_enableStageviewPresentation"><label class="form-check-label" for="screen_enableStageviewPresentation">Enable Stage Presentation</label></div>
+
+            <p class="h6">Stageview Screen</p>
+            <select class="form-select" aria-label="Select stageview screen" id="screen_stageviewScreenSelection">
+                <option value="1" selected>Screen 1 1920x1080</option>
+                <option value="2">Screen 2 1920x1080</option>
+            </select>
+        </div>
+        <div class="col-4" id="screen_enableAuxScreen">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="screen_enableAuxPresentation"><label class="form-check-label" for="screen_enableAuxPresentation">Enable AUX Presentation</label></div>
+
+            <p class="h6">AUX Presentation Screen</p>
+            <select class="form-select" aria-label="Select AUX screen" id="screen_auxScreenSelection">
+                <option value="1" selected>Screen 1 1920x1080</option>
+                <option value="2">Screen 2 1920x1080</option>
+            </select>
+        </div>
+    </div>
+
+
+
+    <div class="accordion" id="accordionComponentScreenSetup">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="screen_mainPresentationSetupTitle">
+                <button class="accordion-button collapsed h6 text-bg-secondary py-2" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#screen_mainPresentationSetup" aria-expanded="false"
+                    aria-controls="flush-collapseOne">
+                    Main Presentation Screen Setup
+                </button>
+            </h2>
+            <div id="screen_mainPresentationSetup" class="accordion-collapse collapse show"
+                aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
+                <div class="accordion-body">
+                    <!-- MAIN PRESENTATION SCREEN SETUP CONTENT -->
+
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_mainPreset" class="form-label">Bible Verse Theme</label>
+                            <select class="form-select form-select-sm" id="screen_mainPreset"
+                                aria-label="Preset select">
+                                <option value="0">Full screen horizontal</option>
+                                <option value="1">Full screen vertical</option>
+                            </select>
+                        </div>
+
+                        <div class="col-4">
+                            <label for="screen_mainPreset_lyrics" class="form-label">Song Lyric Theme</label>
+                            <select class="form-select form-select-sm" id="screen_mainPreset_lyrics"
+                                aria-label="Song Lyrics Theme">
+                                <option value="0">Full screen horizontal</option>
+                                <option value="1">Full screen vertical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- PRESENTATION OPTIONS -->
+                    <div class="row py-2">
+                        <div class="col-5">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="screen_mainPresentationShowStanzaNumber"><label class="form-check-label" for="screen_mainPresentationShowStanzaNumber">Hide Stanza Number</label></div>
+
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="screen_mainPresentationSong2Lines"><label class="form-check-label" for="screen_mainPresentationSong2Lines">Show Lyrics in Two Lines</label></div>
+                        </div>
+                    </div> <!-- PRESENTATION OPTIONS -->
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="accordion-item" id="screen_stageviewSettings">
+            <h2 class="accordion-header" id="screen_stageviewSetupTitle">
+                <button class="accordion-button collapsed text-bg-secondary py-2" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#screen_stageviewSetup" aria-expanded="false"
+                    aria-controls="flush-collapseTwo">
+                    Stageview Screen Setup
+                </button>
+            </h2>
+            <div id="screen_stageviewSetup" class="accordion-collapse collapse" aria-labelledby="flush-headingTwo"
+                data-bs-parent="#accordionFlushExample">
+                <div class="accordion-body">
+                    <!-- STAGEVIEW SCREEN PRESET -->
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_stageviewPreset" class="form-label">PRESETS</label>
+                            <!-- Filled from the theme list by screenstab_loadThemeList(),
+                                 the same way the main and aux preset lists are. -->
+                            <select class="form-select form-select-sm" size="1" id="screen_stageviewPreset"
+                                aria-label="Select stageview theme">
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- SETTINGS -->
+                    <p class="h6">Stage Screen Style</p>
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="stageviewWindow"><label class="form-check-label" for="stageviewWindow">Window View</label></div>
+                        </div>
+
+                        <div class="col-4" id="stageviewMiniWindowCol">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="stageviewMiniWindow"><label class="form-check-label" for="stageviewMiniWindow">Small Window</label></div>
+                        </div>
+
+                        <div class="col-4">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="stageviewGreenWindow"><label class="form-check-label" for="stageviewGreenWindow">Green Screen</label></div>
+                        </div>
+                    </div>
+
+                    <!-- OPTIONS -->
+                    <div class="row py-2">
+                        <div class="col-6">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="stageSettingShowTime"><label class="form-check-label" for="stageSettingShowTime">Show Date and Time</label></div>
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="row py-2">
+                        <div class="col-10">
+                            <label for="stageConfigMessage" class="form-label">Message</label>
+                            <textarea class="form-control" id="stageConfigMessage" rows="2"></textarea><br>
+
+                            <a href="#" class="btn btn-secondary btn-sm" id="stageMessageShow">SHOW MESSAGE</a>
+                            <a href="#" class="btn btn-secondary btn-sm" id="stageMessageHide">CLEAR MESSAGE</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- AUX PRESENTATION SCREEN SETUP ACCORDION -->
+        <div class="accordion-item" id="screen_auxSettings">
+            <h2 class="accordion-header" id="screen_auxSetupTitle">
+                <button class="accordion-button collapsed text-bg-secondary py-2" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#screen_auxSetup" aria-expanded="false"
+                    aria-controls="screen_auxSetup">
+                    AUX Presentation Screen Setup
+                </button>
+            </h2>
+            <div id="screen_auxSetup" class="accordion-collapse collapse" aria-labelledby="screen_auxSetupTitle"
+                data-bs-parent="#accordionComponentScreenSetup">
+                <div class="accordion-body">
+
+                    <!-- TITLE -->
+                    <div class="row py-2">
+                        <div class="col-6">
+                            <p class="h6">AUX Presentation Screen Setup</p>
+                        </div>
+                    </div>
+
+                    <!-- RESOLUTION -->
+                    <div class="row py-2">
+                        <div class="col-3">
+                            <label for="screen_auxResolutionX" class="form-label">Resolution X</label>
+                            <input class="form-control form-control-sm" type="number" placeholder="1920"
+                                id="screen_auxResolutionX" aria-label="Resolution X" min="1">
+                        </div>
+                        <div class="col-3">
+                            <label for="screen_auxResolutionY" class="form-label">Resolution Y</label>
+                            <input class="form-control form-control-sm" type="number" placeholder="1080"
+                                id="screen_auxResolutionY" aria-label="Resolution Y" min="1">
+                        </div>
+                    </div>
+
+                    <!-- AUX MODE -->
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_auxMode" class="form-label">AUX Mode</label>
+                            <select class="form-select form-select-sm" id="screen_auxMode"
+                                aria-label="AUX Mode">
+                                <option value="independent" selected>Independent Content</option>
+                                <option value="mirror">Mirror Main Presentation</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label for="screen_auxDisplayMode" class="form-label">Display Mode</label>
+                            <select class="form-select form-select-sm" id="screen_auxDisplayMode"
+                                aria-label="AUX Display Mode">
+                                <option value="mirror" selected>Full Slide</option>
+                                <option value="stagenext">Current + Next (Stage)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- AUX THEMES -->
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_auxPreset" class="form-label">AUX Bible Verse Theme</label>
+                            <select class="form-select form-select-sm" id="screen_auxPreset"
+                                aria-label="AUX Bible Verse Theme">
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label for="screen_auxPreset_lyrics" class="form-label">AUX Song Lyric Theme</label>
+                            <select class="form-select form-select-sm" id="screen_auxPreset_lyrics"
+                                aria-label="AUX Song Lyric Theme">
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- CONTENT TYPE -->
+                    <!-- <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_auxContentType" class="form-label">Content Type</label>
+                            <select class="form-select form-select-sm" id="screen_auxContentType"
+                                aria-label="AUX Content Type">
+                                <option value="media" selected>Media</option>
+                                <option value="primary">Content</option>
+                            </select>
+                        </div>
+                    </div> -->
+
+                    <!-- CONTENT TYPE -->
+                    <div class="row py-2">
+                        <div class="col-4">
+                            <label for="screen_auxContentType" class="form-label">Content Type</label>
+                            <select class="form-select form-select-sm" id="screen_auxContentType"
+                                aria-label="AUX Content Type">
+                                <option value=true selected>Fit</option>
+                                <option value=false >Fill</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- AUX ACTION BUTTONS -->
+                    <!-- <div class="row py-2">
+                        <div class="col">
+                            <div class="btn-group" role="group" aria-label="AUX screen controls">
+                                <a href="#" class="btn btn-secondary btn-sm" id="screen_auxShow">SHOW</a>
+                                <a href="#" class="btn btn-secondary btn-sm" id="screen_auxClose">CLOSE</a>
+                                <a href="#" class="btn btn-secondary btn-sm" id="screen_auxBlank">BLANK</a>
+                            </div>
+                        </div>
+                    </div> -->
+
+                </div>
+            </div>
+        </div>
+        <!-- END AUX PRESENTATION SCREEN SETUP ACCORDION -->
+
+
+    </div>
+
+</div>
